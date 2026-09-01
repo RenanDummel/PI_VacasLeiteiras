@@ -7,8 +7,25 @@
 </head>
 <body>
     <p>Este é o índice dos relatórios.</p>
-    <form>
-        
+    <form method="POST">
+        <label>Data inicial</label>
+        <input type="date" id="data_inicial"><br>
+        <label>Data final</label>
+        <input type="date" id="data_final"><br>
+        <label>Raça das vacas</label>
+        <select name="raca_vacas" id="raca_vacas">
+            <option value="girolando">Girolando</option>
+            <option value="holandesa">Holandesa</option>
+            <option value="jersey">Jersey</option>
+        </select><br>
+        <label>Vaca</label>
+        <select name="vaca" id="vaca">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+        </select>
     </form>
 </body>
 </html>
