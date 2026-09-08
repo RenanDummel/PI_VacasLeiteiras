@@ -1,0 +1,19 @@
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Variáveis de ambiente (NUNCA suba sua senha do Supabase!)
+.env
+
+# Django
+db.sqlite3
+*.log
+
+# Editor
+.vscode/
