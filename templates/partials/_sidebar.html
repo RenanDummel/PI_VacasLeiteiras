@@ -25,9 +25,9 @@
                 </a>
             </li>
 
-            {# As três telas abaixo ainda não têm rota; href="#" até serem implementadas. #}
             <li class="nav__item">
-                <a class="nav__link {% if pagina_ativa == 'rebanho' %}nav__link--active{% endif %}" href="#">
+                <a class="nav__link {% if pagina_ativa == 'rebanho' %}nav__link--active{% endif %}"
+                   href="{% url 'rebanho:cadastrar_vaca' %}">
                     <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="9"></circle>
@@ -36,6 +36,7 @@
                     <span>Rebanho</span>
                 </a>
             </li>
+            {# Colares e Ordenha ainda não têm rota; href="#" até serem implementadas. #}
             <li class="nav__item">
                 <a class="nav__link {% if pagina_ativa == 'colares' %}nav__link--active{% endif %}" href="#">
                     <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"

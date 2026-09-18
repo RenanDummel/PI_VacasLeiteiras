@@ -35,6 +35,77 @@
 }
 
 /* --------------------------------------------------------------------------
+   Page content — centraliza um conjunto de panels numa coluna de largura
+   confortável para leitura, em vez de esticar até a borda do .layout__main.
+   -------------------------------------------------------------------------- */
+.page-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-width: 640px;
+    margin-inline: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Panel — card branco genérico para conteúdo dentro do painel (formulários,
+   tabelas, filtros). Reaproveitado por qualquer tela que viva em .layout__main.
+   -------------------------------------------------------------------------- */
+.panel {
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.panel__title {
+    margin-bottom: var(--space-5);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Data table — lista de registros dentro de um panel (ex: vacas cadastradas).
+   -------------------------------------------------------------------------- */
+.table-responsive {
+    overflow-x: auto;  /* evita que a tabela quebre o layout em telas estreitas */
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.data-table th,
+.data-table td {
+    padding: var(--space-3) var(--space-2);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.data-table thead th {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.data-table tbody tr {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.data-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+    background-color: var(--color-bg);
+}
+
+/* --------------------------------------------------------------------------
    Placeholder — ocupa o lugar dos cards/gráfico/tabela até definirmos o layout
    -------------------------------------------------------------------------- */
 .placeholder {

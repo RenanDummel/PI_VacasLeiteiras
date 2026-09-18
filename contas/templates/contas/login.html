@@ -7,9 +7,8 @@
 {% block auth_subtitle %}Pecuária de precisão e IoT{% endblock %}
 
 {% block auth_form %}
-    {# action="#" de propósito: ainda não há autenticação, o foco é visual. #}
-    <form class="form" action="#" method="post" novalidate>
-        {% csrf_token %}
+    {# Sem autenticação real ainda: o "Entrar" só navega para o dashboard. #}
+    <form class="form" action="{% url 'dashboard:visao_geral' %}" method="get" novalidate>
 
         <div class="form__field">
             <label class="form__label" for="email">E-mail</label>
