@@ -1,0 +1,31 @@
+{# Esqueleto comum ao login e ao cadastro: o card centralizado só muda de título, campos e rodapé. #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<main class="auth">
+    <section class="auth-card">
+
+        <header class="auth-card__header">
+            {% include "partials/_brand_mark.html" with extra_class="brand-mark--lg" %}
+            <h1 class="auth-card__title">{% block auth_title %}{% endblock %}</h1>
+            <p class="auth-card__subtitle {% block auth_subtitle_class %}{% endblock %}">
+                {% block auth_subtitle %}{% endblock %}
+            </p>
+        </header>
+
+        {% block auth_form %}{% endblock %}
+
+        <footer class="auth-card__footer">
+            {% block auth_footer %}{% endblock %}
+        </footer>
+
+    </section>
+</main>
+{% endblock %}

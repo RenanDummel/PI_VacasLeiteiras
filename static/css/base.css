@@ -1,0 +1,219 @@
+/* ==========================================================================
+   base.css — reset, variáveis globais e primitivos reutilizáveis
+   (marca, formulários, botões, links). Carregado em todas as telas.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Design tokens
+   -------------------------------------------------------------------------- */
+:root {
+    /* Cores */
+    --color-bg: #F7F7F3;
+    --color-surface: #FFFFFF;
+    --color-green: #4C8A1A;
+    --color-green-dark: #3F7315;
+    --color-green-soft: #ECF3E3;      /* fundo do item ativo da sidebar */
+    --color-text: #1C1F1A;
+    --color-text-muted: #71756B;
+    --color-border: #E4E4DC;
+    --color-placeholder: #A7AA9F;
+
+    /* Espaçamentos — escala de 4px */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 2.5rem;
+
+    /* Tipografia */
+    --font-base: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-size-xs: 0.6875rem;   /* 11px */
+    --font-size-sm: 0.75rem;     /* 12px */
+    --font-size-md: 0.875rem;    /* 14px */
+    --font-size-lg: 1.125rem;    /* 18px */
+    --font-size-xl: 1.5rem;      /* 24px */
+
+    /* Formas */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-card: 0 1px 2px rgba(28, 31, 26, 0.04), 0 8px 24px rgba(28, 31, 26, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   Reset
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body,
+h1, h2, h3,
+p,
+ul,
+figure {
+    margin: 0;
+}
+
+ul {
+    padding: 0;
+    list-style: none;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-base);
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   Links
+   -------------------------------------------------------------------------- */
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.link {
+    color: var(--color-green);
+    font-weight: 600;
+}
+
+.link:hover,
+.link:focus-visible {
+    text-decoration: underline;
+}
+
+/* Foco visível e consistente em todos os elementos interativos. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Marca — selo verde usado no card de acesso e na sidebar
+   -------------------------------------------------------------------------- */
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-green);
+    color: #FFFFFF;
+}
+
+.brand-mark--lg {
+    width: 40px;
+    height: 40px;
+}
+
+.brand-mark__icon {
+    width: 55%;
+    height: 55%;
+}
+
+/* --------------------------------------------------------------------------
+   Formulários
+   -------------------------------------------------------------------------- */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.form__label {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.form__input {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    font-size: var(--font-size-md);
+    transition: border-color 0.15s ease;
+}
+
+.form__input::placeholder {
+    color: var(--color-placeholder);
+}
+
+.form__input:hover {
+    border-color: #CFCFC5;
+}
+
+/* Seta do select desenhada em CSS para não depender do estilo nativo do SO. */
+.form__select {
+    appearance: none;
+    padding-right: var(--space-6);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371756B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--space-3) center;
+    background-size: 14px 14px;
+    cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Botões
+   -------------------------------------------------------------------------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.btn--primary {
+    background-color: var(--color-green);
+    color: #FFFFFF;
+}
+
+.btn--primary:hover {
+    background-color: var(--color-green-dark);
+}
+
+.btn--block {
+    width: 100%;
+}

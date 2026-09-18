@@ -1,0 +1,32 @@
+{% extends "contas/base_auth.html" %}
+
+{% block title %}Acesso ao Sistema · AgroSmart{% endblock %}
+
+{% block auth_title %}Acesso ao Sistema{% endblock %}
+{% block auth_subtitle_class %}auth-card__subtitle--accent{% endblock %}
+{% block auth_subtitle %}Pecuária de precisão e IoT{% endblock %}
+
+{% block auth_form %}
+    {# action="#" de propósito: ainda não há autenticação, o foco é visual. #}
+    <form class="form" action="#" method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="form__field">
+            <label class="form__label" for="email">E-mail</label>
+            <input class="form__input" type="email" id="email" name="email"
+                   placeholder="seu@email.com" autocomplete="email">
+        </div>
+
+        <div class="form__field">
+            <label class="form__label" for="senha">Senha</label>
+            <input class="form__input" type="password" id="senha" name="senha"
+                   placeholder="••••••••" autocomplete="current-password">
+        </div>
+
+        <button class="btn btn--primary btn--block" type="submit">Entrar</button>
+    </form>
+{% endblock %}
+
+{% block auth_footer %}
+    Não tem uma conta? <a class="link" href="{% url 'contas:cadastro' %}">Cadastre-se</a>
+{% endblock %}

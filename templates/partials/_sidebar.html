@@ -1,0 +1,75 @@
+{# Barra lateral do painel. `pagina_ativa` vem do contexto da view e define o item destacado. #}
+<aside class="sidebar">
+
+    <div class="sidebar__brand">
+        {% include "partials/_brand_mark.html" %}
+        <div class="sidebar__brand-text">
+            <span class="sidebar__brand-name">AgroSmart</span>
+            <span class="sidebar__brand-tagline">Pecuária de precisão</span>
+        </div>
+    </div>
+
+    <nav class="sidebar__nav" aria-label="Navegação principal">
+        <ul class="nav">
+            <li class="nav__item">
+                <a class="nav__link {% if pagina_ativa == 'visao_geral' %}nav__link--active{% endif %}"
+                   href="{% url 'dashboard:visao_geral' %}">
+                    <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                    <span>Visão Geral</span>
+                </a>
+            </li>
+
+            {# As três telas abaixo ainda não têm rota; href="#" até serem implementadas. #}
+            <li class="nav__item">
+                <a class="nav__link {% if pagina_ativa == 'rebanho' %}nav__link--active{% endif %}" href="#">
+                    <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span>Rebanho</span>
+                </a>
+            </li>
+            <li class="nav__item">
+                <a class="nav__link {% if pagina_ativa == 'colares' %}nav__link--active{% endif %}" href="#">
+                    <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v5l3 2"></path>
+                    </svg>
+                    <span>Colares</span>
+                </a>
+            </li>
+            <li class="nav__item">
+                <a class="nav__link {% if pagina_ativa == 'ordenha' %}nav__link--active{% endif %}" href="#">
+                    <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M9 12h6"></path>
+                    </svg>
+                    <span>Ordenha</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="sidebar__footer">
+        {# Sem logout real ainda: aponta para a tela de login. #}
+        <a class="sidebar__logout" href="{% url 'contas:login' %}">
+            <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <path d="m16 17 5-5-5-5"></path>
+                <path d="M21 12H9"></path>
+            </svg>
+            <span>Sair</span>
+        </a>
+    </div>
+
+</aside>

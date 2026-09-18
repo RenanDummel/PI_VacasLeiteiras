@@ -1,0 +1,74 @@
+/* ==========================================================================
+   auth.css — telas de login e cadastro (card centralizado)
+   ========================================================================== */
+
+.auth {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--space-6) var(--space-4);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 380px;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+/* --------------------------------------------------------------------------
+   Cabeçalho do card
+   -------------------------------------------------------------------------- */
+.auth-card__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+    text-align: center;
+}
+
+.auth-card__title {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.auth-card__subtitle {
+    margin-top: calc(var(--space-1) * -1);  /* aproxima do título, como no Figma */
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* Variante usada no login, onde a linha de apoio aparece em verde. */
+.auth-card__subtitle--accent {
+    color: var(--color-green);
+}
+
+/* --------------------------------------------------------------------------
+   Rodapé do card
+   -------------------------------------------------------------------------- */
+.auth-card__footer {
+    margin-top: var(--space-5);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Telas pequenas: card ocupa a largura toda, com respiro menor
+   -------------------------------------------------------------------------- */
+@media (max-width: 420px) {
+    .auth {
+        align-items: flex-start;
+        padding: var(--space-5) var(--space-3);
+    }
+
+    .auth-card {
+        padding: var(--space-5) var(--space-4);
+    }
+}
