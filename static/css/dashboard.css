@@ -20,7 +20,11 @@
    Cabeçalho da página
    -------------------------------------------------------------------------- */
 .page-header {
-    margin-bottom: var(--space-5);
+    /* margin-bottom: var(--space-1); */
+}
+
+.page-header__actions {
+    margin-top: var(--space-6);
 }
 
 .page-header__title {

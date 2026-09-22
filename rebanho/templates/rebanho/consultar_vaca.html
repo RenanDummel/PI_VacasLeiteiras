@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Consultar Rebanho · AgroSmart{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block body_class %}page-rebanho{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    {% include "partials/_sidebar.html" %}
+
+    <main class="layout__main">
+        <div class="page-content">
+
+            <header class="page-header">
+                <h1 class="page-header__title">Rebanho</h1>
+                <p class="page-header__subtitle">Consulte e filtre as vacas cadastradas</p>
+                <div class="page-header__actions">
+                    <a class="btn btn--primary" href="{% url 'rebanho:cadastrar_vaca' %}">Cadastrar Vaca</a>
+                </div>
+            </header>
+
+            <section class="panel">
+                <h2 class="panel__title">Filtros</h2>
+
+                {# Protótipo visual: filtro ainda não executa consulta real. #}
+                <form class="form" action="#" method="get" novalidate>
+                    <div class="form-grid">
+                        <div class="form__field">
+                            <label class="form__label" for="filtro_nome">Nome</label>
+                            <input class="form__input" type="text" id="filtro_nome" name="nome"
+                                   placeholder="Ex: Mimosa">
+                        </div>
+
+                        <div class="form__field">
+                            <label class="form__label" for="filtro_raca">Raça</label>
+                            <select class="form__input form__select" id="filtro_raca" name="raca">
+                                <option value="" selected>Todas</option>
+                                <option value="1">Girolando</option>
+                                <option value="2">Holandesa</option>
+                                <option value="3">Jersey</option>
+                            </select>
+                        </div>
+
+                        <div class="form__field">
+                            <label class="form__label" for="filtro_status">Status</label>
+                            <select class="form__input form__select" id="filtro_status" name="status">
+                                <option value="" selected>Todos</option>
+                                <option value="ativa">Ativa</option>
+                                <option value="inativa">Inativa</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit">Filtrar</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel__title">Vacas Cadastradas</h2>
+
+                {# Lista mockada — vem do banco quando a tela deixar de ser protótipo. #}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Nome</th>
+                                <th scope="col">Data de Nascimento</th>
+                                <th scope="col">Raça</th>
+                                <th scope="col">Coleira</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Mimosa</td>
+                                <td>12/03/2021</td>
+                                <td>Girolando</td>
+                                <td>COL-0021</td>
+                                <td>Ativa</td>
+                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
+                            </tr>
+                            <tr>
+                                <td>Estrela</td>
+                                <td>05/07/2020</td>
+                                <td>Holandesa</td>
+                                <td>COL-0043</td>
+                                <td>Ativa</td>
+                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
+                            </tr>
+                            <tr>
+                                <td>Formosa</td>
+                                <td>22/11/2022</td>
+                                <td>Jersey</td>
+                                <td>COL-0087</td>
+                                <td>Ativa</td>
+                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
+                            </tr>
+                            <tr>
+                                <td>Malhada</td>
+                                <td>30/01/2021</td>
+                                <td>Girolando</td>
+                                <td>COL-0112</td>
+                                <td>Ativa</td>
+                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
+                            </tr>
+                            <tr>
+                                <td>Docinho</td>
+                                <td>14/09/2019</td>
+                                <td>Holandesa</td>
+                                <td>COL-0156</td>
+                                <td>Ativa</td>
+                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+</div>
+{% endblock %}
