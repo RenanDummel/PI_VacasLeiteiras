@@ -36,6 +36,20 @@
                     <span>Rebanho</span>
                 </a>
             </li>
+            <li class="nav__item">
+                <a class="nav__link {% if pagina_ativa == 'relatorios' %}nav__link--active{% endif %}"
+                   href="{% url 'relatorios:index' %}">
+                    <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 3v18h18"></path>
+                        <path d="M18 17V9"></path>
+                        <path d="M13 17V5"></path>
+                        <path d="M8 17v-3"></path>
+                    </svg>
+                    <span>Relatórios</span>
+                </a>
+            </li>
+
             {# Colares e Ordenha ainda não têm rota; href="#" até serem implementadas. #}
             <li class="nav__item">
                 <a class="nav__link {% if pagina_ativa == 'colares' %}nav__link--active{% endif %}" href="#">
@@ -61,8 +75,23 @@
     </nav>
 
     <div class="sidebar__footer">
-        {# Sem logout real ainda: aponta para a tela de login. #}
-        <a class="sidebar__logout" href="{% url 'contas:login' %}">
+        {% if request.supabase_user %}
+            <div class="sidebar__user">
+                <a class="sidebar__settings-btn {% if pagina_ativa == 'configuracoes' %}sidebar__settings-btn--active{% endif %}"
+                   href="{% url 'configuracoes:index' %}" aria-label="Configurações" title="Configurações">
+                    <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82A1.65 1.65 0 0 0 3 13.09H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </a>
+                <div class="sidebar__user-info">
+                    <span class="sidebar__user-name">{{ request.supabase_user.nome|default:request.supabase_user.email }}</span>
+                    <span class="sidebar__user-role">{{ request.supabase_user.cargo|default:"" }}</span>
+                </div>
+            </div>
+        {% endif %}
+        <a class="sidebar__logout" href="{% url 'contas:logout' %}">
             <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>

@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'dashboard',
     'rebanho',
     'relatorios',
+    'configuracoes',
 ]
 
 MIDDLEWARE = [
@@ -60,6 +61,9 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Popula request.supabase_user a partir da sessão (ver contas/session.py).
+    # Independente do AuthenticationMiddleware acima, que cuida só do /admin.
+    'contas.middleware.SupabaseUserMiddleware',
 ]
 
 ROOT_URLCONF = 'core.urls'
@@ -97,6 +101,13 @@ DATABASES = {
         'PASSWORD': os.getenv('DB_PASSWORD'),
     }
 }
+
+
+# Supabase Auth
+# https://supabase.com/docs/guides/auth -- painel do projeto > Settings > API.
+# Usado por contas/supabase_auth.py para login/cadastro via REST (sem SDK).
+SUPABASE_URL = os.getenv('SUPABASE_URL', '').rstrip('/')
+SUPABASE_ANON_KEY = os.getenv('SUPABASE_ANON_KEY', '')
 
 
 # Password validation
