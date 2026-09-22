@@ -20,6 +20,14 @@
             </p>
         </header>
 
+        {% if messages %}
+            <ul class="form__messages">
+                {% for message in messages %}
+                    <li class="form__message form__message--{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         {% block auth_form %}{% endblock %}
 
         <footer class="auth-card__footer">

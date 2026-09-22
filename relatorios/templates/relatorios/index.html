@@ -1,31 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <p>Este é o índice dos relatórios.</p>
-    <form method="POST">
-        <label>Data inicial</label>
-        <input type="date" id="data_inicial"><br>
-        <label>Data final</label>
-        <input type="date" id="data_final"><br>
-        <label>Raça das vacas</label>
-        <select name="raca_vacas" id="raca_vacas">
-            <option value="girolando">Girolando</option>
-            <option value="holandesa">Holandesa</option>
-            <option value="jersey">Jersey</option>
-        </select><br>
-        <label>Vaca</label>
-        <select name="vaca" id="vaca">
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-        </select>
-    </form>
-</body>
-</html>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Relatórios · AgroSmart{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block body_class %}page-relatorios{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    {% include "partials/_sidebar.html" %}
+
+    <main class="layout__main">
+        <header class="page-header">
+            <h1 class="page-header__title">Relatórios</h1>
+            <p class="page-header__subtitle">Temperatura, umidade, pH, THI e localização dos sensores</p>
+        </header>
+
+        {# Protótipo visual: filtros e dados reais ficam para quando os sensores estiverem integrados. #}
+        <section class="placeholder" aria-label="Conteúdo em construção">
+            <p class="placeholder__text">Relatórios ainda não implementados — em construção.</p>
+        </section>
+    </main>
+
+</div>
+{% endblock %}

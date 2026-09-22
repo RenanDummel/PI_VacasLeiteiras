@@ -4,5 +4,6 @@ Django==5.2.17
 psycopg2==2.9.12
 psycopg2-binary==2.9.12
 python-dotenv==1.2.3
+requests==2.32.3
 sqlparse==0.6.0
 tzdata==2026.3

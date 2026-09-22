@@ -7,18 +7,21 @@
 {% block auth_subtitle %}Pecuária de precisão e IoT{% endblock %}
 
 {% block auth_form %}
-    {# Sem autenticação real ainda: o "Entrar" só navega para o dashboard. #}
-    <form class="form" action="{% url 'dashboard:visao_geral' %}" method="get" novalidate>
+    <form class="form" action="{% url 'contas:login' %}" method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
 
         <div class="form__field">
             <label class="form__label" for="email">E-mail</label>
-            <input class="form__input" type="email" id="email" name="email"
-                   placeholder="seu@email.com" autocomplete="email">
+            <input class="form__input" type="email" id="email" name="email" required
+                   value="{{ email }}" placeholder="seu@email.com" autocomplete="email">
         </div>
 
         <div class="form__field">
             <label class="form__label" for="senha">Senha</label>
-            <input class="form__input" type="password" id="senha" name="senha"
+            <input class="form__input" type="password" id="senha" name="senha" required
                    placeholder="••••••••" autocomplete="current-password">
         </div>
 

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Configurações · AgroSmart{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block body_class %}page-configuracoes{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    {% include "partials/_sidebar.html" %}
+
+    <main class="layout__main">
+        <header class="page-header">
+            <h1 class="page-header__title">Configurações</h1>
+            <p class="page-header__subtitle">Preferências da conta e do sistema</p>
+        </header>
+
+        {# Protótipo visual: nada configurável ainda. #}
+        <section class="placeholder" aria-label="Conteúdo em construção">
+            <p class="placeholder__text">Configurações ainda não implementadas — em construção.</p>
+        </section>
+    </main>
+
+</div>
+{% endblock %}
