@@ -9,20 +9,20 @@ def index(request):
     context = {}
     return HttpResponse(template.render(context, template))
 
-def temperatura():
+def temperatura(request):
     return HttpResponse("Relatório de temperatura.")
 
-def umidade():
+def umidade(request):
     return HttpResponse("Relatório de umidade.")
 
-def temperatura_corporal():
+def temperatura_corporal(request):
     return HttpResponse("Relatório de temperatura corporal.")
 
-def localizacao():
+def localizacao(request):
     return HttpResponse("Relatório de localização.")
 
-def ph():
+def ph(request):
     return HttpResponse("Relatório de pH da água.")
 
-def thi():
+def thi(request):
     return HttpResponse("Relatório THI.")
