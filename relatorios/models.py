@@ -5,6 +5,7 @@ from rebanho.models import Vaca
 # Tabelas já existiam no Supabase antes destes models (criadas fora do Django).
 # Os nomes de campo (sen_id, ord_vac_id...) seguem o schema real do banco —
 # não renomear sem também migrar a coluna no Postgres.
+# managed = False: o schema é controlado pelo Supabase, o Django não cria nem altera as tabelas.
 
 
 class Sensor(models.Model):
@@ -14,6 +15,7 @@ class Sensor(models.Model):
     sen_ph = models.FloatField(db_column="sen_ph", null=True, blank=True)
 
     class Meta:
+        managed = False
         db_table = "sensor"
         verbose_name = "Sensor"
         verbose_name_plural = "Sensores"
@@ -30,6 +32,7 @@ class Ordenha(models.Model):
     ord_litros = models.FloatField(db_column="ord_litros", null=True, blank=True)
 
     class Meta:
+        managed = False
         db_table = "ordenha"
         verbose_name = "Ordenha"
         verbose_name_plural = "Ordenhas"
@@ -45,6 +48,7 @@ class Alerta(models.Model):
     ale_valor = models.FloatField(db_column="ale_valor")
 
     class Meta:
+        managed = False
         db_table = "alerta"
         verbose_name = "Alerta"
         verbose_name_plural = "Alertas"

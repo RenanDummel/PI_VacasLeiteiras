@@ -29,31 +29,30 @@
             <section class="panel">
                 <h2 class="panel__title">Filtros</h2>
 
-                {# Protótipo visual: filtro ainda não executa consulta real. #}
-                <form class="form" action="#" method="get" novalidate>
+                <form class="form" method="get" novalidate>
                     <div class="form-grid">
                         <div class="form__field">
                             <label class="form__label" for="filtro_nome">Nome</label>
                             <input class="form__input" type="text" id="filtro_nome" name="nome"
-                                   placeholder="Ex: Mimosa">
+                                   placeholder="Ex: Mimosa" value="{{ request.GET.nome }}">
                         </div>
 
                         <div class="form__field">
                             <label class="form__label" for="filtro_raca">Raça</label>
                             <select class="form__input form__select" id="filtro_raca" name="raca">
-                                <option value="" selected>Todas</option>
-                                <option value="1">Girolando</option>
-                                <option value="2">Holandesa</option>
-                                <option value="3">Jersey</option>
+                                <option value="">Todas</option>
+                                {% for r in racas %}
+                                    <option value="{{ r.rac_id }}" {% if request.GET.raca == r.rac_id|stringformat:"s" %}selected{% endif %}>{{ r.rac_nome }}</option>
+                                {% endfor %}
                             </select>
                         </div>
 
                         <div class="form__field">
                             <label class="form__label" for="filtro_status">Status</label>
                             <select class="form__input form__select" id="filtro_status" name="status">
-                                <option value="" selected>Todos</option>
-                                <option value="ativa">Ativa</option>
-                                <option value="inativa">Inativa</option>
+                                <option value="">Todos</option>
+                                <option value="ativa" {% if request.GET.status == 'ativa' %}selected{% endif %}>Ativa</option>
+                                <option value="inativa" {% if request.GET.status == 'inativa' %}selected{% endif %}>Inativa</option>
                             </select>
                         </div>
                     </div>
@@ -65,7 +64,6 @@
             <section class="panel">
                 <h2 class="panel__title">Vacas Cadastradas</h2>
 
-                {# Lista mockada — vem do banco quando a tela deixar de ser protótipo. #}
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
@@ -79,46 +77,26 @@
                             </tr>
                         </thead>
                         <tbody>
+                            {% for vaca in vacas %}
                             <tr>
-                                <td>Mimosa</td>
-                                <td>12/03/2021</td>
-                                <td>Girolando</td>
-                                <td>COL-0021</td>
-                                <td>Ativa</td>
-                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
+                                <td>{{ vaca.vac_nome|default:"—" }}</td>
+                                <td>{{ vaca.vac_nascimento|date:"d/m/Y"|default:"—" }}</td>
+                                <td>{{ vaca.vac_rac.rac_nome|default:"—" }}</td>
+                                <td>{% for c in vaca.colares.all %}COL-{{ c.col_id|stringformat:"04d" }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+                                <td>{% if vaca.vac_ativa %}Ativa{% else %}Inativa{% endif %}</td>
+                                <td>
+                                    <form method="post" action="{% url 'rebanho:alterar_status' vaca.vac_id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn btn--primary">Alterar status</button>
+                                    </form>
+                                </td>
                             </tr>
+                            {% empty %}
                             <tr>
-                                <td>Estrela</td>
-                                <td>05/07/2020</td>
-                                <td>Holandesa</td>
-                                <td>COL-0043</td>
-                                <td>Ativa</td>
-                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
+                                <td colspan="6">Nenhuma vaca encontrada.</td>
                             </tr>
-                            <tr>
-                                <td>Formosa</td>
-                                <td>22/11/2022</td>
-                                <td>Jersey</td>
-                                <td>COL-0087</td>
-                                <td>Ativa</td>
-                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
-                            </tr>
-                            <tr>
-                                <td>Malhada</td>
-                                <td>30/01/2021</td>
-                                <td>Girolando</td>
-                                <td>COL-0112</td>
-                                <td>Ativa</td>
-                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
-                            </tr>
-                            <tr>
-                                <td>Docinho</td>
-                                <td>14/09/2019</td>
-                                <td>Holandesa</td>
-                                <td>COL-0156</td>
-                                <td>Ativa</td>
-                                <td><button type="button" class="btn btn--primary">Alterar status</button></td>
-                            </tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>

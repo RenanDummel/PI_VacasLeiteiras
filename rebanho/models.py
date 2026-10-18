@@ -3,6 +3,7 @@ from django.db import models
 # Tabelas já existiam no Supabase antes destes models (criadas fora do Django).
 # Os nomes de campo (vac_id, rac_nome...) seguem o schema real do banco —
 # não renomear sem também migrar a coluna no Postgres.
+# managed = False: o schema é controlado pelo Supabase, o Django não cria nem altera as tabelas.
 
 
 class Raca(models.Model):
@@ -11,6 +12,7 @@ class Raca(models.Model):
     rac_nome = models.TextField(db_column="rac_nome")
 
     class Meta:
+        managed = False
         db_table = "raca"
         verbose_name = "Raça"
         verbose_name_plural = "Raças"
@@ -21,15 +23,16 @@ class Raca(models.Model):
 
 class Vaca(models.Model):
     vac_id = models.BigAutoField(primary_key=True, db_column="vac_id")
-    # varchar sem limite no Postgres (character_maximum_length é NULL) -> TextField.
     vac_nome = models.TextField(db_column="vac_nome", null=True, blank=True)
     vac_nascimento = models.DateField(db_column="vac_nascimento", null=True, blank=True)
     vac_rac = models.ForeignKey(
         Raca, db_column="vac_rac_id", on_delete=models.PROTECT,
         null=True, blank=True, related_name="vacas",
     )
+    vac_ativa = models.BooleanField(db_column="vac_ativa")
 
     class Meta:
+        managed = False
         db_table = "vaca"
         verbose_name = "Vaca"
         verbose_name_plural = "Vacas"
@@ -52,6 +55,7 @@ class Colar(models.Model):
     )
 
     class Meta:
+        managed = False
         db_table = "colar"
         verbose_name = "Coleira"
         verbose_name_plural = "Coleiras"
