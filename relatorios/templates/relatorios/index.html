@@ -16,15 +16,44 @@
     {% include "partials/_sidebar.html" %}
 
     <main class="layout__main">
-        <header class="page-header">
-            <h1 class="page-header__title">Relatórios</h1>
-            <p class="page-header__subtitle">Temperatura, umidade, pH, THI e localização dos sensores</p>
-        </header>
+        <div class="page-content page-content--wide">
 
-        {# Protótipo visual: filtros e dados reais ficam para quando os sensores estiverem integrados. #}
-        <section class="placeholder" aria-label="Conteúdo em construção">
-            <p class="placeholder__text">Relatórios ainda não implementados — em construção.</p>
-        </section>
+            <header class="page-header">
+                <h1 class="page-header__title">Relatórios</h1>
+                <p class="page-header__subtitle">Temperatura, umidade, pH, THI e localização dos sensores</p>
+            </header>
+
+            <section class="report-grid" aria-label="Relatórios disponíveis">
+                <a class="report-card" href="{% url 'relatorios:producao_temperatura' %}">
+                    <h2 class="report-card__title">Produção × Temperatura corporal</h2>
+                    <p class="report-card__text">Cruza leite produzido e temperatura das vacas para identificar animais doentes.</p>
+                    <span class="report-card__cta">Abrir relatório &rarr;</span>
+                </a>
+
+                <a class="report-card" href="{% url 'relatorios:umidade' %}">
+                    <h2 class="report-card__title">Umidade do Estábulo</h2>
+                    <p class="report-card__text">Acompanha a umidade do ambiente e seu possível efeito na produção de leite.</p>
+                    <span class="report-card__cta">Abrir relatório &rarr;</span>
+                </a>
+
+                <a class="report-card" href="{% url 'relatorios:ph' %}">
+                    <h2 class="report-card__title">pH da água</h2>
+                    <p class="report-card__text">Acompanha o pH da água de consumo e seu possível efeito na produção de leite.</p>
+                    <span class="report-card__cta">Abrir relatório &rarr;</span>
+                </a>
+
+                {# Demais relatórios entram quando os sensores estiverem integrados. #}
+                <div class="report-card report-card--soon">
+                    <h2 class="report-card__title">THI (estresse térmico)</h2>
+                    <p class="report-card__text">Em breve</p>
+                </div>
+                <div class="report-card report-card--soon">
+                    <h2 class="report-card__title">Localização</h2>
+                    <p class="report-card__text">Em breve</p>
+                </div>
+            </section>
+
+        </div>
     </main>
 
 </div>

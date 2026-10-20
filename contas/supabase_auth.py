@@ -49,7 +49,11 @@ def _request(method, path, *, access_token=None, **kwargs):
             "Não foi possível conectar ao serviço de autenticação. Tente novamente."
         ) from exc
 
-    payload = response.json() if response.content else {}
+    try:
+        payload = response.json() if response.content else {}
+    except ValueError:
+        # Resposta não-JSON (ex.: erro 502 em HTML de um proxy).
+        payload = {}
 
     if response.status_code >= 400:
         raise SupabaseAuthError(_friendly_error(payload), status_code=response.status_code)

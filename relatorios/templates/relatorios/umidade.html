@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Umidade do Estábulo · AgroSmart{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block body_class %}page-relatorios{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    {% include "partials/_sidebar.html" %}
+
+    <main class="layout__main">
+        <div class="page-content page-content--wide">
+
+            <header class="page-header">
+                <a class="page-header__back" href="{% url 'relatorios:index' %}">&larr; Relatórios</a>
+                <h1 class="page-header__title">Umidade do Estábulo</h1>
+                <p class="page-header__subtitle">Acompanhe a umidade do ambiente e veja como ela pode afetar a produção de leite das vacas</p>
+            </header>
+
+            <section class="stat-grid" aria-label="Resumo da umidade">
+                <div class="stat-card">
+                    <div class="stat-card__label">Umidade média</div>
+                    <div class="stat-card__value">{% if resumo.media is not None %}{{ resumo.media|floatformat:1 }}%{% else %}—{% endif %}</div>
+                    <div class="stat-card__hint">{{ resumo.situacao_media_label }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__label">Mínima / máxima</div>
+                    <div class="stat-card__value">{% if resumo.minima is not None %}{{ resumo.minima|floatformat:1 }}% – {{ resumo.maxima|floatformat:1 }}%{% else %}—{% endif %}</div>
+                    <div class="stat-card__hint">{{ resumo.total_sensores }} sensor{{ resumo.total_sensores|pluralize:"es" }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__label">Sensores fora da faixa</div>
+                    <div class="stat-card__value">{{ resumo.fora_da_faixa }}</div>
+                    <div class="stat-card__hint">{{ resumo.sem_leitura }} sem leitura</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__label">Alertas de umidade</div>
+                    <div class="stat-card__value">{{ resumo.alertas_qtd }}</div>
+                    <div class="stat-card__hint">{% if resumo.alertas_maior is not None %}maior valor: {{ resumo.alertas_maior|floatformat:1 }}%{% else %}nenhum registrado{% endif %}</div>
+                </div>
+            </section>
+
+            <form class="panel panel--compact filters" method="get" novalidate aria-label="Filtros">
+                <div class="form__field">
+                    <label class="form__label" for="filtro_situacao">Situação</label>
+                    <select class="form__input form__select" id="filtro_situacao" name="situacao">
+                        <option value="">Todas</option>
+                        {% for codigo, nome in situacoes %}
+                            <option value="{{ codigo }}" {% if filtro_situacao == codigo %}selected{% endif %}>{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button class="btn btn--primary" type="submit">Filtrar</button>
+            </form>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Sensores</h2>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Sensor</th>
+                                <th scope="col">Umidade</th>
+                                <th scope="col">Situação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in linhas %}
+                            <tr>
+                                <td>{{ l.sensor }}</td>
+                                <td>{% if l.umidade is not None %}{{ l.umidade|floatformat:1 }}%{% else %}—{% endif %}</td>
+                                <td>
+                                    <span class="badge {% if l.situacao == 'alta' %}badge--danger{% elif l.situacao == 'baixa' %}badge--warn{% elif l.situacao == 'ideal' %}badge--ok{% endif %}">{{ l.situacao_label }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">Nenhum sensor encontrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Impacto na produção</h2>
+
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-card__label">Umidade do estábulo</div>
+                        <div class="stat-card__value">{% if resumo.media is not None %}{{ resumo.media|floatformat:1 }}%{% else %}—{% endif %}</div>
+                        <div class="stat-card__hint">{{ resumo.situacao_media_label }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Média por ordenha</div>
+                        <div class="stat-card__value">{% if resumo.producao_media is not None %}{{ resumo.producao_media|floatformat:1 }} L{% else %}—{% endif %}</div>
+                        <div class="stat-card__hint">{{ resumo.producao_qtd }} ordenha{{ resumo.producao_qtd|pluralize }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Leite acumulado</div>
+                        <div class="stat-card__value">{{ resumo.producao_total|floatformat:1 }} L</div>
+                        <div class="stat-card__hint">vacas ativas</div>
+                    </div>
+                </div>
+
+                <p class="note">
+                    {% if resumo.situacao_media == "alta" %}
+                        Umidade média acima de {{ umidade_max|floatformat:0 }}%: o excesso de umidade reduz o conforto térmico e favorece mastite e doenças de casco, o que pode derrubar a produção. Acompanhe a média por ordenha.
+                    {% elif resumo.situacao_media == "baixa" %}
+                        Umidade média abaixo de {{ umidade_min|floatformat:0 }}%: o ar muito seco aumenta a poeira e os problemas respiratórios, o que pode afetar a produção. Acompanhe a média por ordenha.
+                    {% elif resumo.situacao_media == "ideal" %}
+                        Umidade média dentro da faixa ideal ({{ umidade_min|floatformat:0 }}–{{ umidade_max|floatformat:0 }}%): não há indício de que o ambiente esteja prejudicando a produção.
+                    {% else %}
+                        Sem leituras de umidade para avaliar o impacto na produção.
+                    {% endif %}
+                </p>
+            </section>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Como ler este relatório</h2>
+                <ul class="note">
+                    <li><strong>Ideal:</strong> umidade entre {{ umidade_min|floatformat:0 }}% e {{ umidade_max|floatformat:0 }}%.</li>
+                    <li><strong>Umidade alta / baixa:</strong> acima ou abaixo dessa faixa.</li>
+                    <li>As leituras dos sensores e as ordenhas ainda não têm data registrada nem vínculo entre si. Por isso a produção é a do rebanho todo, ao lado da umidade atual, e não há comparação dia a dia.</li>
+                </ul>
+            </section>
+
+        </div>
+    </main>
+
+</div>
+{% endblock %}

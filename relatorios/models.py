@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Now
 
 from rebanho.models import Vaca
 
@@ -13,6 +14,8 @@ class Sensor(models.Model):
     sen_temperatura = models.FloatField(db_column="sen_temperatura", null=True, blank=True)
     sen_umidade = models.FloatField(db_column="sen_umidade", null=True, blank=True)
     sen_ph = models.FloatField(db_column="sen_ph", null=True, blank=True)
+    # Linhas anteriores à coluna ficam NULL (data desconhecida); novas recebem now() no banco.
+    sen_data_hora = models.DateTimeField(db_column="sen_data_hora", null=True, blank=True, db_default=Now())
 
     class Meta:
         managed = False
@@ -30,6 +33,7 @@ class Ordenha(models.Model):
         Vaca, db_column="ord_vac_id", on_delete=models.CASCADE, related_name="ordenhas",
     )
     ord_litros = models.FloatField(db_column="ord_litros", null=True, blank=True)
+    ord_data_hora = models.DateTimeField(db_column="ord_data_hora", null=True, blank=True, db_default=Now())
 
     class Meta:
         managed = False
@@ -46,6 +50,7 @@ class Alerta(models.Model):
     # varchar sem limite no Postgres (character_maximum_length é NULL) -> TextField.
     ale_campo = models.TextField(db_column="ale_campo")
     ale_valor = models.FloatField(db_column="ale_valor")
+    ale_data_hora = models.DateTimeField(db_column="ale_data_hora", null=True, blank=True, db_default=Now())
 
     class Meta:
         managed = False

@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
-import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -25,16 +25,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-# Em produção a chave vem do .env; o fallback existe só para o ambiente de desenvolvimento.
-SECRET_KEY = os.getenv(
-    'SECRET_KEY',
-    'django-insecure-@8&3_hjn-sqsj!^ijsq5ajp5(@)so5stnu8-v4*@iwmh!qn6ag',
-)
+# DEBUG é desligado por padrão: ligue explicitamente com DEBUG=True no .env (só em desenvolvimento).
+DEBUG = os.getenv('DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Em desenvolvimento (DEBUG=True) existe um fallback; fora dele a SECRET_KEY é obrigatória.
+SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'django-insecure-dev-only-key'
+    else:
+        raise ImproperlyConfigured('Defina SECRET_KEY no .env (ou DEBUG=True para desenvolvimento).')
 
-ALLOWED_HOSTS = []
+# Lista separada por vírgula. Com DEBUG=True o Django já aceita localhost sem isto.
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '').split(',') if h.strip()]
 
 
 # Application definition
@@ -132,9 +135,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'pt-br'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Sao_Paulo'
 
 USE_I18N = True
 

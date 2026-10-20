@@ -50,6 +50,10 @@
     margin-inline: auto;
 }
 
+.page-content--wide {
+    max-width: 1100px;
+}
+
 /* --------------------------------------------------------------------------
    Panel — card branco genérico para conteúdo dentro do painel (formulários,
    tabelas, filtros). Reaproveitado por qualquer tela que viva em .layout__main.
@@ -107,6 +111,288 @@
 
 .data-table tbody tr:hover {
     background-color: var(--color-bg);
+}
+
+/* --------------------------------------------------------------------------
+   Stat cards e badges — resumo numérico e situação por linha (relatórios).
+   -------------------------------------------------------------------------- */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-3);
+}
+
+.stat-card {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.stat-card__label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.stat-card__value {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.stat-card__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px var(--space-2);
+    border-radius: 999px;
+    background-color: var(--color-bg);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.badge--ok { background-color: var(--color-green-soft); color: var(--color-green-dark); }
+.badge--warn { background-color: #FBF0D5; color: #8A5A00; }
+.badge--danger { background-color: #FBE3E0; color: #A32A1D; }
+
+.note {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* Stat cards dentro de um panel: sem sombra, para não parecer card dentro de card. */
+.panel .stat-card {
+    box-shadow: none;
+}
+
+.stat-grid + .note {
+    margin-top: var(--space-3);
+}
+
+.note li + li {
+    margin-top: var(--space-1);
+}
+
+/* Link "voltar" acima do título, sem o espaçamento grande de .page-header__actions. */
+.page-header__back {
+    display: inline-block;
+    margin-bottom: var(--space-2);
+    color: var(--color-green);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.page-header__back:hover {
+    color: var(--color-green-dark);
+}
+
+/* Panel mais enxuto para telas de dados densas (relatórios). */
+.panel--compact {
+    padding: var(--space-4) var(--space-5);
+}
+
+.panel--compact .panel__title {
+    margin-bottom: var(--space-3);
+    font-size: var(--font-size-md);
+}
+
+/* Barra de filtros numa única linha; o botão não estica como em .form. */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+}
+
+.filters .form__field {
+    flex: 0 1 200px;
+}
+
+/* --------------------------------------------------------------------------
+   Report cards — atalhos compactos para cada relatório (tela de Relatórios).
+   -------------------------------------------------------------------------- */
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-4);
+}
+
+.report-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.15s ease;
+}
+
+a.report-card:hover,
+a.report-card:focus-visible {
+    border-color: var(--color-green);
+}
+
+.report-card__title {
+    font-size: var(--font-size-md);
+    font-weight: 700;
+}
+
+.report-card__text {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.report-card__cta {
+    margin-top: var(--space-2);
+    color: var(--color-green);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+/* Relatórios ainda sem implementação: mesmo tamanho, visual apagado e sem link. */
+.report-card--soon {
+    border-style: dashed;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.report-card--soon .report-card__title {
+    color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Visão Geral — grade de painéis, gráfico de barras e barra de situação.
+   -------------------------------------------------------------------------- */
+.stat-grid--wide {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* Stat card clicável (leva ao relatório correspondente). */
+a.stat-card--link {
+    transition: border-color 0.15s ease;
+}
+
+a.stat-card--link:hover,
+a.stat-card--link:focus-visible {
+    border-color: var(--color-green);
+}
+
+.stat-card--alert .stat-card__value {
+    color: #A32A1D;
+}
+
+.dash-grid {
+    display: grid;
+    gap: var(--space-5);
+    align-items: start;
+}
+
+.dash-grid--2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.dash-grid--1-1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+.panel__more {
+    margin-top: var(--space-3);
+}
+
+/* Gráfico de barras: altura fixa da trilha; a barra ocupa um percentual dela. */
+.chart {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.chart__col {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.chart__track {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 150px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.chart__bar {
+    width: 100%;
+    min-height: 2px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background-color: var(--color-green);
+}
+
+.chart__value {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.chart__label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+/* Barra segmentada com a distribuição das vacas por situação. */
+.segbar {
+    display: flex;
+    height: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--color-bg);
+}
+
+.segbar__seg--investigar { background-color: #A32A1D; }
+.segbar__seg--temperatura { background-color: #D9604F; }
+.segbar__seg--producao { background-color: #E0A526; }
+.segbar__seg--ok { background-color: var(--color-green); }
+.segbar__seg--sem_dados { background-color: var(--color-placeholder); }
+
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+.legend__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+}
+
+.legend__dot {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.legend__label {
+    flex: 1 1 auto;
+    color: var(--color-text-muted);
+}
+
+.legend__value {
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .dash-grid--2-1,
+    .dash-grid--1-1 {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* --------------------------------------------------------------------------

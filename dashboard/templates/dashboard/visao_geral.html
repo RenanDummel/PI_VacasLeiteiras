@@ -16,15 +16,166 @@
     {% include "partials/_sidebar.html" %}
 
     <main class="layout__main">
-        <header class="page-header">
-            <h1 class="page-header__title">Visão Geral</h1>
-            <p class="page-header__subtitle">Acompanhamento do rebanho em tempo real</p>
-        </header>
+        <div class="page-content page-content--wide">
 
-        {# Conteúdo (cards, gráfico e tabela de alertas) fica para a próxima etapa. #}
-        <section class="placeholder" aria-label="Conteúdo em construção">
-            <p class="placeholder__text">Área de conteúdo — layout ainda a definir.</p>
-        </section>
+            <header class="page-header">
+                <h1 class="page-header__title">Visão Geral</h1>
+                <p class="page-header__subtitle">Situação atual do rebanho e do ambiente</p>
+            </header>
+
+            {# ---------- Indicadores ---------- #}
+            <section class="stat-grid stat-grid--wide" aria-label="Indicadores">
+                <div class="stat-card">
+                    <div class="stat-card__label">Vacas ativas</div>
+                    <div class="stat-card__value">{{ resumo.total_vacas }}</div>
+                    <div class="stat-card__hint">{{ resumo.sem_leitura }} sem leitura de temperatura</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__label">Leite · {{ dias_grafico }} dias</div>
+                    <div class="stat-card__value">{{ litros_periodo|floatformat:1 }} L</div>
+                    <div class="stat-card__hint">{% if resumo.media_rebanho is not None %}média de {{ resumo.media_rebanho|floatformat:1 }} L por ordenha{% else %}sem ordenhas{% endif %}</div>
+                </div>
+                <a class="stat-card stat-card--link {% if resumo.em_atencao %}stat-card--alert{% endif %}" href="{% url 'relatorios:producao_temperatura' %}">
+                    <div class="stat-card__label">Vacas em atenção</div>
+                    <div class="stat-card__value">{{ resumo.em_atencao }}</div>
+                    <div class="stat-card__hint">ver relatório &rarr;</div>
+                </a>
+                <a class="stat-card stat-card--link" href="{% url 'relatorios:umidade' %}">
+                    <div class="stat-card__label">Umidade média</div>
+                    <div class="stat-card__value">{% if umidade.media is not None %}{{ umidade.media|floatformat:1 }}%{% else %}—{% endif %}</div>
+                    <div class="stat-card__hint">{{ umidade.fora_da_faixa }} sensor{{ umidade.fora_da_faixa|pluralize:"es" }} fora da faixa</div>
+                </a>
+                <a class="stat-card stat-card--link" href="{% url 'relatorios:ph' %}">
+                    <div class="stat-card__label">pH médio da água</div>
+                    <div class="stat-card__value">{% if ph.media is not None %}{{ ph.media|floatformat:1 }}{% else %}—{% endif %}</div>
+                    <div class="stat-card__hint">{{ ph.fora_da_faixa }} sensor{{ ph.fora_da_faixa|pluralize:"es" }} fora da faixa</div>
+                </a>
+                <div class="stat-card">
+                    <div class="stat-card__label">Alertas · {{ dias_grafico }} dias</div>
+                    <div class="stat-card__value">{{ alertas_semana }}</div>
+                    <div class="stat-card__hint">temperatura, umidade e pH</div>
+                </div>
+            </section>
+
+            {# ---------- Produção por dia + situação do rebanho ---------- #}
+            <div class="dash-grid dash-grid--2-1">
+                <section class="panel panel--compact">
+                    <h2 class="panel__title">Produção de leite por dia</h2>
+
+                    <div class="chart" role="img"
+                         aria-label="Litros de leite produzidos nos últimos {{ dias_grafico }} dias">
+                        {% for dia in producao %}
+                        <div class="chart__col">
+                            <span class="chart__value">{% if dia.litros is not None %}{{ dia.litros|floatformat:0 }}{% else %}&nbsp;{% endif %}</span>
+                            <div class="chart__track">
+                                {% if dia.litros is not None %}
+                                    <div class="chart__bar" style="height: {{ dia.pct|stringformat:'.1f' }}%"
+                                         title="{{ dia.data|date:'d/m' }}: {{ dia.litros|floatformat:1 }} L"></div>
+                                {% endif %}
+                            </div>
+                            <span class="chart__label">{{ dia.data|date:"d/m" }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <p class="note">Litros somados das vacas ativas. Dias sem barra não têm ordenha registrada.</p>
+                </section>
+
+                <section class="panel panel--compact">
+                    <h2 class="panel__title">Situação do rebanho</h2>
+
+                    {% if segmentos %}
+                    <div class="segbar" role="img" aria-label="Distribuição das vacas por situação">
+                        {% for seg in segmentos %}
+                            <span class="segbar__seg segbar__seg--{{ seg.codigo }}" style="width: {{ seg.pct|stringformat:'.1f' }}%"
+                                  title="{{ seg.label }}: {{ seg.qtd }}"></span>
+                        {% endfor %}
+                    </div>
+                    <ul class="legend">
+                        {% for seg in segmentos %}
+                        <li class="legend__item">
+                            <span class="legend__dot segbar__seg--{{ seg.codigo }}"></span>
+                            <span class="legend__label">{{ seg.label }}</span>
+                            <span class="legend__value">{{ seg.qtd }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                        <p class="note">Nenhuma vaca ativa cadastrada.</p>
+                    {% endif %}
+                </section>
+            </div>
+
+            {# ---------- Atenção + alertas ---------- #}
+            <div class="dash-grid dash-grid--1-1">
+                <section class="panel panel--compact">
+                    <h2 class="panel__title">Vacas que precisam de atenção</h2>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Vaca</th>
+                                    <th scope="col">Temp.</th>
+                                    <th scope="col">Média (L)</th>
+                                    <th scope="col">Situação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for l in atencao %}
+                                <tr>
+                                    <td>{{ l.vaca }}</td>
+                                    <td>{% if l.temperatura is not None %}{{ l.temperatura|floatformat:1 }} °C{% else %}—{% endif %}</td>
+                                    <td>{% if l.media_litros is not None %}{{ l.media_litros|floatformat:1 }}{% else %}—{% endif %}</td>
+                                    <td>
+                                        <span class="badge {% if l.situacao == 'investigar' or l.situacao == 'temperatura' %}badge--danger{% else %}badge--warn{% endif %}">{{ l.situacao_label }}</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4">Nenhuma vaca precisa de atenção no momento.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if atencao_total > atencao|length %}
+                        <p class="note panel__more">Mostrando {{ atencao|length }} de {{ atencao_total }}. <a class="link" href="{% url 'relatorios:producao_temperatura' %}">Ver todas &rarr;</a></p>
+                    {% endif %}
+                </section>
+
+                <section class="panel panel--compact">
+                    <h2 class="panel__title">Alertas recentes</h2>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col">Valor</th>
+                                    <th scope="col">Quando</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for a in alertas %}
+                                <tr>
+                                    <td>
+                                        <span class="badge {% if a.ale_campo == 'temperatura' %}badge--danger{% else %}badge--warn{% endif %}">{{ a.rotulo }}</span>
+                                    </td>
+                                    <td>{{ a.ale_valor|floatformat:1 }}{{ a.unidade }}</td>
+                                    <td>{% if a.ha %}há {{ a.ha }}{% else %}—{% endif %}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3">Nenhum alerta registrado.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+        </div>
     </main>
 
 </div>

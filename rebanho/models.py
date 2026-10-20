@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Now
 
 # Tabelas já existiam no Supabase antes destes models (criadas fora do Django).
 # Os nomes de campo (vac_id, rac_nome...) seguem o schema real do banco —
@@ -53,6 +54,8 @@ class Colar(models.Model):
         Vaca, db_column="col_vac_id", on_delete=models.SET_NULL,
         null=True, blank=True, related_name="colares",
     )
+    # Hora da última leitura da coleira. Linhas anteriores à coluna ficam NULL (data desconhecida).
+    col_data_hora = models.DateTimeField(db_column="col_data_hora", null=True, blank=True, db_default=Now())
 
     class Meta:
         managed = False

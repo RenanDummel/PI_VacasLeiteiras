@@ -14,7 +14,7 @@ def save(request, session_data):
     metadata = user.get("user_metadata") or {}
 
     request.session["sb_access_token"] = session_data["access_token"]
-    request.session["sb_refresh_token"] = session_data["refresh_token"]
+    request.session["sb_refresh_token"] = session_data.get("refresh_token", "")
     request.session["sb_expires_at"] = int(time.time()) + session_data.get("expires_in", 3600)
     request.session["sb_user_id"] = user.get("id")
     request.session["sb_email"] = user.get("email")

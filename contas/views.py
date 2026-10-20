@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from . import session, supabase_auth
 
@@ -76,6 +77,7 @@ def cadastro_view(request):
     return render(request, "contas/cadastro.html", {"nome": nome, "email": email, "cargo": cargo})
 
 
+@require_POST
 def logout_view(request):
     access_token = request.session.get("sb_access_token")
     if access_token:

@@ -10,6 +10,7 @@ from contas.decorators import login_required
 from .models import Colar, Raca, Vaca
 
 
+@login_required
 def consultar_vaca(request):
     vacas = (
         Vaca.objects
