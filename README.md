@@ -18,10 +18,17 @@ Projeto integrador (4º semestre) — sistema de gestão de rebanho leiteiro com
 ## Como rodar
 
 1. Crie e ative um ambiente virtual:
+  **Windows:**
    ```bash
    python -m venv venv
-   venv\Scripts\activate      # Windows
+   venv\Scripts\activate     
    ```
+      **Linux/macOS:**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate
+   ```
+
 2. Instale as dependências:
    ```bash
    pip install -r requirements.txt
