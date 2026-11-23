@@ -3,186 +3,197 @@
    ========================================================================== */
 
 .sidebar {
-    display: flex;
-    flex-direction: column;
-    flex: 0 0 auto;
-    width: 232px;
-    padding: var(--space-5) var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background-color: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: 232px;
+  padding: var(--space-5) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
 
-    /* Acompanha a rolagem do conteúdo principal. */
-    position: sticky;
-    top: var(--space-4);
-    height: calc(100vh - var(--space-6));
+  /* Acompanha a rolagem do conteúdo principal. */
+  position: sticky;
+  top: var(--space-4);
+  height: calc(100vh - var(--space-6));
 }
 
 /* --------------------------------------------------------------------------
    Marca
    -------------------------------------------------------------------------- */
 .sidebar__brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
 }
 
 .sidebar__brand-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.2;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
 }
 
 .sidebar__brand-name {
-    font-size: var(--font-size-md);
-    font-weight: 700;
+  font-size: var(--font-size-md);
+  font-weight: 700;
 }
 
 .sidebar__brand-tagline {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* --------------------------------------------------------------------------
    Navegação
    -------------------------------------------------------------------------- */
 .sidebar__nav {
-    flex: 1 1 auto;  /* empurra o rodapé para baixo */
+  flex: 1 1 auto; /* empurra o rodapé para baixo */
 }
 
 .nav {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .nav__link {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-md);
-    transition: background-color 0.15s ease, color 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .nav__link:hover {
-    background-color: var(--color-bg);
-    color: var(--color-text);
+  background-color: var(--color-bg);
+  color: var(--color-text);
 }
 
 .nav__link--active {
-    background-color: var(--color-green-soft);
-    color: var(--color-green);
-    font-weight: 600;
+  background-color: var(--color-green-soft);
+  color: var(--color-green);
+  font-weight: 600;
 }
 
 .nav__icon {
-    width: 16px;
-    height: 16px;
-    flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
 }
 
 /* --------------------------------------------------------------------------
    Rodapé (sair)
    -------------------------------------------------------------------------- */
 .sidebar__footer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .sidebar__user {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    /* Mesmo padding do .sidebar__logout, para o texto alinhar com "Sair" abaixo. */
-    padding: var(--space-2) var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .sidebar__settings-btn {
-    display: flex;
-    flex: 0 0 auto;
-    color: var(--color-text-muted);
-    transition: color 0.15s ease;
+  display: flex;
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  transition: color 0.15s ease;
 }
 
 .sidebar__settings-btn:hover {
-    color: var(--color-text);
+  color: var(--color-text);
 }
 
 .sidebar__settings-btn--active {
-    color: var(--color-green);
+  color: var(--color-green);
 }
 
 .sidebar__user-info {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.2;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  line-height: 1.2;
 }
 
 .sidebar__user-name {
-    font-size: var(--font-size-md);
-    font-weight: 600;
+  display: block;
+  max-width: 100%;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar__user-role {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-xs);
-    text-transform: capitalize;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: capitalize;
 }
 
 .sidebar__logout {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-md);
-    transition: background-color 0.15s ease, color 0.15s ease;
-    /* Agora é <button> (logout via POST): neutraliza o visual padrão do navegador. */
-    width: 100%;
-    border: 0;
-    background: none;
-    font-family: inherit;
-    text-align: left;
-    cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+  /* Agora é <button> (logout via POST): neutraliza o visual padrão do navegador. */
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .sidebar__logout:hover {
-    background-color: var(--color-bg);
-    color: var(--color-text);
+  background-color: var(--color-bg);
+  color: var(--color-text);
 }
 
 /* --------------------------------------------------------------------------
    Telas menores: vira uma barra superior com navegação horizontal
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
-    .sidebar {
-        position: static;
-        width: auto;
-        height: auto;
-        padding: var(--space-4);
-    }
+  .sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: var(--space-4);
+  }
 
-    .sidebar__brand {
-        margin-bottom: var(--space-4);
-    }
+  .sidebar__brand {
+    margin-bottom: var(--space-4);
+  }
 
-    .nav {
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
+  .nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 
-    .sidebar__footer {
-        margin-top: var(--space-4);
-    }
+  .sidebar__footer {
+    margin-top: var(--space-4);
+  }
 }

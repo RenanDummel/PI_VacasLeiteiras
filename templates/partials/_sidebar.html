@@ -86,7 +86,7 @@
                     </svg>
                 </a>
                 <div class="sidebar__user-info">
-                    <span class="sidebar__user-name">{{ request.supabase_user.nome|default:request.supabase_user.email }}</span>
+                   <span class="sidebar__user-name" title="{{ request.supabase_user.email }}">{{ request.supabase_user.nome|default:request.supabase_user.email }}</span>
                     <span class="sidebar__user-role">{{ request.supabase_user.cargo|default:"" }}</span>
                 </div>
             </div>
