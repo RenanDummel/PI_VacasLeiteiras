@@ -44,9 +44,6 @@ class Vaca(models.Model):
 
 class Colar(models.Model):
     col_id = models.BigAutoField(primary_key=True, db_column="col_id")
-    # Coluna real é `geometry` (PostGIS); mapeada como texto por enquanto
-    # para não depender de GDAL/GEOS no ambiente de desenvolvimento.
-    col_coordenada = models.TextField(db_column="col_coordenada", null=True, blank=True)
     col_temperatura = models.FloatField(db_column="col_temperatura", null=True, blank=True)
     # FK simples (não OneToOne): o banco não tem UNIQUE em col_vac_id,
     # então nada garante 1 coleira por vaca a nível de schema.

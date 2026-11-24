@@ -61,10 +61,6 @@ def temperatura_corporal(request):
     return HttpResponse("Relatório de temperatura corporal.")
 
 @login_required
-def localizacao(request):
-    return HttpResponse("Relatório de localização.")
-
-@login_required
 def ph(request):
     situacao = request.GET.get("situacao", "")
 
