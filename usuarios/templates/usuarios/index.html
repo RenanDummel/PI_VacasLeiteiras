@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Usuários · AgroSmart{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block body_class %}page-usuarios{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    {% include "partials/_sidebar.html" %}
+
+    <main class="layout__main">
+        <div class="page-content page-content--wide">
+
+            <header class="page-header">
+                <h1 class="page-header__title">Usuários</h1>
+                <p class="page-header__subtitle">Crie e gerencie as contas de acesso ao sistema. Sua própria conta fica em Configurações.</p>
+            </header>
+
+            {% if messages %}
+                <ul class="form__messages">
+                    {% for message in messages %}
+                        <li class="form__message form__message--{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if not habilitado %}
+                <p class="form__message form__message--info">Gestão de usuários não habilitada.</p>
+            {% else %}
+
+                <section class="stat-grid" aria-label="Resumo dos usuários">
+                    <div class="stat-card">
+                        <div class="stat-card__label">Usuários</div>
+                        <div class="stat-card__value">{{ resumo.total }}</div>
+                        <div class="stat-card__hint">além de você</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Administradores</div>
+                        <div class="stat-card__value">{{ resumo.administradores }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Operadores</div>
+                        <div class="stat-card__value">{{ resumo.operadores }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Nunca entraram</div>
+                        <div class="stat-card__value">{{ resumo.nunca_entraram }}</div>
+                        <div class="stat-card__hint">ainda sem primeiro acesso</div>
+                    </div>
+                </section>
+
+                {# Recolhido por padrão: a lista é o foco da tela. Reabre sozinho se a criação deu erro. #}
+                <details class="panel panel--compact disclosure" {% if novo_aberto %}open{% endif %}>
+                    <summary id="titulo-novo">Novo usuário</summary>
+
+                    <form class="form" action="{% url 'usuarios:criar' %}" method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="form-grid">
+                            <div class="form__field">
+                                <label class="form__label" for="novo_nome">Nome completo</label>
+                                <input class="form__input" type="text" id="novo_nome" name="nome" required
+                                       value="{{ dados.nome }}" placeholder="João da Silva" autocomplete="off">
+                            </div>
+
+                            <div class="form__field">
+                                <label class="form__label" for="novo_email">E-mail</label>
+                                <input class="form__input" type="email" id="novo_email" name="email" required
+                                       value="{{ dados.email }}" placeholder="pessoa@email.com" autocomplete="off">
+                            </div>
+
+                            <div class="form__field">
+                                <label class="form__label" for="novo_senha">Senha inicial</label>
+                                <input class="form__input" type="password" id="novo_senha" name="senha" required
+                                       minlength="8" placeholder="••••••••" autocomplete="new-password">
+                                <p class="note">Mínimo de 8 caracteres, com letras e números. Informe a senha à pessoa por um canal seguro.</p>
+                            </div>
+
+                            <div class="form__field">
+                                <label class="form__label" for="novo_cargo">Cargo / Permissão</label>
+                                <select class="form__input form__select" id="novo_cargo" name="cargo">
+                                    {% for valor, nome in cargos %}
+                                        <option value="{{ valor }}" {% if dados.cargo == valor %}selected{% endif %}>{{ nome }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <button class="btn btn--primary" type="submit">Criar usuário</button>
+                        </div>
+                    </form>
+                </details>
+
+                <section class="panel panel--compact">
+                    <h2 class="panel__title">Usuários cadastrados</h2>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Usuário</th>
+                                    <th scope="col">Cargo</th>
+                                    <th scope="col">Último acesso</th>
+                                    <th scope="col">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in usuarios %}
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <span class="avatar" aria-hidden="true">{{ u.iniciais }}</span>
+                                            <div>
+                                                <div class="user-cell__name">{{ u.nome|default:u.email }}</div>
+                                                {% if u.nome %}<div class="user-cell__email">{{ u.email }}</div>{% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge {% if u.cargo == 'administrador' %}badge--ok{% endif %}">{{ u.cargo_label }}</span></td>
+                                    <td>{% if u.ultimo_acesso %}{{ u.ultimo_acesso|date:"d/m/Y H:i" }}{% else %}<span class="note">nunca entrou</span>{% endif %}</td>
+                                    <td><a class="btn btn--secondary btn--sm" href="{% url 'usuarios:editar' u.id %}">Gerenciar</a></td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4">Nenhum outro usuário cadastrado.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            {% endif %}
+
+        </div>
+    </main>
+
+</div>
+{% endblock %}

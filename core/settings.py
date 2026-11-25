@@ -52,8 +52,10 @@ INSTALLED_APPS = [
     'contas',
     'dashboard',
     'rebanho',
+    'colares',
     'relatorios',
     'configuracoes',
+    'usuarios',
 ]
 
 MIDDLEWARE = [
@@ -108,9 +110,12 @@ DATABASES = {
 
 # Supabase Auth
 # https://supabase.com/docs/guides/auth -- painel do projeto > Settings > API.
-# Usado por contas/supabase_auth.py para login/cadastro via REST (sem SDK).
+# Usado por contas/supabase_auth.py para login, perfil e gestão de usuários via REST (sem SDK).
 SUPABASE_URL = os.getenv('SUPABASE_URL', '').rstrip('/')
 SUPABASE_ANON_KEY = os.getenv('SUPABASE_ANON_KEY', '')
+# Chave secreta (service_role) — NUNCA expor ao navegador nem versionar. Só é usada
+# para excluir a conta do usuário (rota /admin do Auth); sem ela, a exclusão fica desativada.
+SUPABASE_SERVICE_ROLE_KEY = os.getenv('SUPABASE_SERVICE_ROLE_KEY', '')
 
 
 # Password validation

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   auth.css — telas de login e cadastro (card centralizado)
+   auth.css — tela de login (card centralizado)
    ========================================================================== */
 
 .auth {
@@ -47,42 +47,6 @@
 /* Variante usada no login, onde a linha de apoio aparece em verde. */
 .auth-card__subtitle--accent {
     color: var(--color-green);
-}
-
-/* --------------------------------------------------------------------------
-   Mensagens (erro de login/cadastro, confirmação de e-mail...)
-   -------------------------------------------------------------------------- */
-.form__messages {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin-bottom: var(--space-4);
-}
-
-.form__message {
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-    font-size: var(--font-size-sm);
-}
-
-.form__message--error {
-    background-color: #FBEAEA;
-    color: #B42318;
-}
-
-.form__message--success {
-    background-color: var(--color-green-soft);
-    color: var(--color-green-dark);
-}
-
-/* --------------------------------------------------------------------------
-   Rodapé do card
-   -------------------------------------------------------------------------- */
-.auth-card__footer {
-    margin-top: var(--space-5);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    text-align: center;
 }
 
 /* --------------------------------------------------------------------------

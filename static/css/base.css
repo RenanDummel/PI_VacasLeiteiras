@@ -167,6 +167,11 @@ select:focus-visible {
     font-weight: 600;
 }
 
+.form__hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
 .form__input {
     width: 100%;
     padding: var(--space-2) var(--space-3);
@@ -197,6 +202,42 @@ select:focus-visible {
 }
 
 /* --------------------------------------------------------------------------
+   Mensagens (erro de login, avisos e confirmações das telas)
+   -------------------------------------------------------------------------- */
+.form__messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.form__message {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+.form__message--error {
+    background-color: #FBEAEA;
+    color: #B42318;
+}
+
+.form__message--warning {
+    background-color: #FBF0D5;
+    color: #8A5A00;
+}
+
+.form__message--info {
+    background-color: var(--color-bg);
+    color: var(--color-text-muted);
+}
+
+.form__message--success {
+    background-color: var(--color-green-soft);
+    color: var(--color-green-dark);
+}
+
+/* --------------------------------------------------------------------------
    Botões
    -------------------------------------------------------------------------- */
 .btn {
@@ -220,6 +261,35 @@ select:focus-visible {
 
 .btn--primary:hover {
     background-color: var(--color-green-dark);
+}
+
+.btn--secondary {
+    border-color: #000000;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+.btn--secondary:hover {
+    background-color: var(--color-bg);
+}
+
+.btn--danger {
+    background-color: #B42318;
+    color: #FFFFFF;
+}
+
+.btn--danger:hover {
+    background-color: #912018;
+}
+
+.btn--sm {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
 }
 
 .btn--block {

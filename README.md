@@ -1,6 +1,6 @@
 # PI Vacas Leiteiras
 
-Projeto integrador (4º semestre) — sistema de gestão de rebanho leiteiro com monitoramento via coleiras (IoT). Login/cadastro já usam autenticação real via Supabase Auth; as demais telas (rebanho, relatórios) ainda são protótipo visual e não persistem dados reais.
+Projeto integrador (4º semestre) — sistema de gestão de rebanho leiteiro com monitoramento via coleiras (IoT). O login usa autenticação real via Supabase Auth; as demais telas (rebanho, relatórios) ainda são protótipo visual e não persistem dados reais.
 
 ## Stack
 
@@ -10,9 +10,11 @@ Projeto integrador (4º semestre) — sistema de gestão de rebanho leiteiro com
 
 ## Apps
 
-- `contas` — login e cadastro de usuários
+- `contas` — login, sessão e permissões (cargos)
 - `dashboard` — visão geral do rebanho
 - `rebanho` — cadastro de vacas
+- `usuarios` — gestão de usuários (somente administradores): criar, editar, redefinir senha e excluir
+- `colares` — inventário de coleiras: leitura mais recente, vínculo com as vacas e alerta de coleiras que pararam de reportar
 - `relatorios` — relatórios de sensores (temperatura, umidade, pH, THI, localização)
 
 ## Como rodar
@@ -50,7 +52,20 @@ Projeto integrador (4º semestre) — sistema de gestão de rebanho leiteiro com
 
 ## Autenticação
 
-Login e cadastro chamam a API de Auth do Supabase diretamente via `requests` (sem SDK) — ver `contas/supabase_auth.py`. A sessão do usuário (tokens + nome/cargo) fica salva na sessão do Django; não há tabela local de usuários.
+Login e gestão de contas chamam a API de Auth do Supabase diretamente via `requests` (sem SDK) — ver `contas/supabase_auth.py`. A sessão do usuário (tokens + nome/cargo) fica salva na sessão do Django; não há tabela local de usuários.
 
 - Por padrão, o Supabase exige confirmação de e-mail antes do primeiro login. Para testar localmente sem configurar SMTP, desative em **Authentication → Providers → Email → "Confirm email"** no painel do projeto.
+- Em **Configurações** o usuário edita nome, e-mail e senha. Trocar o e-mail e alterar a senha pedem a senha atual; o novo e-mail só vale depois do link de confirmação enviado pelo Supabase.
+- **Excluir conta** (em Configurações) e a tela **Usuários** usam a rota de admin do Supabase Auth, que exige a chave `service_role`. Defina `SUPABASE_SERVICE_ROLE_KEY` no `.env` (**Project Settings → API Keys**). Ela é secreta: fica só no servidor, nunca no front-end nem no Git. Sem ela, essas funções aparecem como "não habilitadas".
 - `dashboard`, `rebanho` e `relatorios` exigem login (`@login_required` de `contas/decorators.py`); sem sessão válida, o acesso redireciona para `/`.
+
+## Cargos e usuários
+
+- Não há tela de cadastro: as contas são criadas por um **administrador** na tela **Usuários** (menu visível só para administradores). Ele pode criar, editar (nome, e-mail, cargo), redefinir a senha e excluir qualquer conta, **menos a própria** (essa fica em Configurações). A regra é aplicada no servidor, que ainda confere o cargo no Supabase a cada acesso à tela.
+- O cargo (`operador` ou `administrador`) fica em `app_metadata` da conta no Supabase, que só a chave de servidor altera. Não use `user_metadata` para isso: o próprio usuário consegue editá-lo pela API pública e se promover.
+- **Primeiro administrador:** como o cargo agora é lido de `app_metadata`, promova uma conta existente pelo terminal (precisa da `SUPABASE_SERVICE_ROLE_KEY`):
+  ```bash
+  python manage.py definir_cargo pessoa@fazenda.com administrador
+  ```
+  Contas criadas antes dessa mudança têm o cargo em `user_metadata` e passam a valer como `operador` até serem promovidas.
+- Recomendado: em **Authentication → Sign In / Providers**, desative **Allow new users to sign up**. Sem a tela de cadastro, quem tiver a chave pública ainda poderia criar uma conta direto pela API do Supabase (com acesso de operador).

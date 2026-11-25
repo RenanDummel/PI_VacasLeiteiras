@@ -1,7 +1,8 @@
 from datetime import date
 
 from django.db import transaction
-from django.shortcuts import get_object_or_404, redirect, render
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
+from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -103,9 +104,23 @@ def cadastrar_vaca(request):
 @login_required
 @require_POST
 def alterar_status(request, vac_id):
-    vaca = get_object_or_404(Vaca, pk=vac_id)
-    vaca.vac_ativa = not vaca.vac_ativa
-    vaca.save(update_fields=["vac_ativa"])
+    """Ativa ou inativa a vaca.
+
+    O formulário diz qual estado quer (`ativa=1|0`) em vez de a view inverter o atual: assim
+    um duplo clique ou um segundo usuário não desfaz a ação, e basta um UPDATE (sem SELECT
+    antes), o que pesa bastante com o banco remoto.
+    """
+    valor = request.POST.get("ativa")
+    if valor not in ("0", "1"):
+        return HttpResponseBadRequest("Parâmetro 'ativa' inválido.")
+    ativa = valor == "1"
+
+    if not Vaca.objects.filter(pk=vac_id).update(vac_ativa=ativa):
+        raise Http404("Vaca não encontrada.")
+
+    # A tela atualiza a linha sem recarregar; sem JavaScript, volta para a lista.
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return JsonResponse({"ativa": ativa})
 
     # Volta para a lista mantendo os filtros que estavam aplicados.
     destino = request.POST.get("next", "")

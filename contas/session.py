@@ -5,6 +5,8 @@ o Django só guarda os tokens da sessão atual no cookie de sessão assinado.
 """
 import time
 
+from .permissoes import cargo_da_conta
+
 SESSION_KEY = "sb_access_token"
 
 
@@ -19,7 +21,19 @@ def save(request, session_data):
     request.session["sb_user_id"] = user.get("id")
     request.session["sb_email"] = user.get("email")
     request.session["sb_nome"] = metadata.get("nome", "")
-    request.session["sb_cargo"] = metadata.get("cargo", "operador")
+    request.session["sb_cargo"] = cargo_da_conta(user)
+
+
+def update_profile(request, user):
+    """Atualiza na sessão os dados de perfil após editar a conta (tokens continuam os mesmos)."""
+    metadata = user.get("user_metadata") or {}
+
+    request.session["sb_email"] = user.get("email") or request.session.get("sb_email")
+    request.session["sb_nome"] = metadata.get("nome", request.session.get("sb_nome", ""))
+
+
+def update_cargo(request, cargo):
+    request.session["sb_cargo"] = cargo
 
 
 def clear(request):

@@ -39,44 +39,6 @@ def login_view(request):
     return render(request, "contas/login.html", {"email": email, "next": next_url})
 
 
-def cadastro_view(request):
-    if session.current_user(request):
-        return redirect("dashboard:visao_geral")
-
-    nome = ""
-    email = ""
-    cargo = "operador"
-
-    if request.method == "POST":
-        nome = request.POST.get("nome", "").strip()
-        email = request.POST.get("email", "").strip()
-        senha = request.POST.get("senha", "")
-        cargo = request.POST.get("cargo", "operador")
-
-        try:
-            session_data = supabase_auth.sign_up(
-                email, senha, user_metadata={"nome": nome, "cargo": cargo},
-            )
-        except supabase_auth.SupabaseAuthError as exc:
-            messages.error(request, exc.friendly_message)
-        else:
-            if session_data.get("access_token"):
-                # Confirmação de e-mail desativada no projeto: já entra logado.
-                session.save(request, session_data)
-                return redirect("dashboard:visao_geral")
-
-            # Confirmação de e-mail ativada: precisa confirmar antes de logar.
-            messages.success(
-                request,
-                "Conta criada! Verifique seu e-mail para confirmar o acesso antes de entrar.",
-            )
-            return redirect("contas:login")
-
-    # Em caso de erro, reexibe o formulário com nome/e-mail/cargo preenchidos
-    # (senha nunca é devolvida).
-    return render(request, "contas/cadastro.html", {"nome": nome, "email": email, "cargo": cargo})
-
-
 @require_POST
 def logout_view(request):
     access_token = request.session.get("sb_access_token")

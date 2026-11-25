@@ -67,6 +67,7 @@
                 </div>
 
                 <button class="btn btn--primary" type="submit">Filtrar</button>
+                <a class="btn btn--secondary" href="{% url 'relatorios:producao_temperatura_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Exportar PDF</a>
             </form>
 
             <section class="panel panel--compact">

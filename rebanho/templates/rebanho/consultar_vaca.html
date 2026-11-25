@@ -64,8 +64,10 @@
             <section class="panel">
                 <h2 class="panel__title">Vacas Cadastradas</h2>
 
+                <p class="form__message form__message--error" id="status-aviso" role="alert" hidden></p>
+
                 <div class="table-responsive">
-                    <table class="data-table">
+                    <table class="data-table" id="tabela-vacas" data-filtro-status="{{ request.GET.status }}">
                         <thead>
                             <tr>
                                 <th scope="col">Nome</th>
@@ -78,17 +80,19 @@
                         </thead>
                         <tbody>
                             {% for vaca in vacas %}
-                            <tr>
+                            <tr data-vaca-row>
                                 <td>{{ vaca.vac_nome|default:"—" }}</td>
                                 <td>{{ vaca.vac_nascimento|date:"d/m/Y"|default:"—" }}</td>
                                 <td>{{ vaca.vac_rac.rac_nome|default:"—" }}</td>
                                 <td>{% for c in vaca.colares.all %}COL-{{ c.col_id|stringformat:"04d" }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
-                                <td>{% if vaca.vac_ativa %}Ativa{% else %}Inativa{% endif %}</td>
+                                <td><span class="badge {% if vaca.vac_ativa %}badge--ok{% endif %}" data-status-badge>{% if vaca.vac_ativa %}Ativa{% else %}Inativa{% endif %}</span></td>
                                 <td>
-                                    <form method="post" action="{% url 'rebanho:alterar_status' vaca.vac_id %}">
+                                    {# Com JavaScript a linha é atualizada no lugar; sem ele, o formulário recarrega a lista. #}
+                                    <form class="js-status-form" method="post" action="{% url 'rebanho:alterar_status' vaca.vac_id %}">
                                         {% csrf_token %}
                                         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                        <button type="submit" class="btn btn--primary">Alterar status</button>
+                                        <input type="hidden" name="ativa" value="{% if vaca.vac_ativa %}0{% else %}1{% endif %}">
+                                        <button type="submit" class="btn btn--secondary btn--sm">{% if vaca.vac_ativa %}Inativar{% else %}Ativar{% endif %}</button>
                                     </form>
                                 </td>
                             </tr>
@@ -106,4 +110,8 @@
     </main>
 
 </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/rebanho.js' %}" defer></script>
 {% endblock %}

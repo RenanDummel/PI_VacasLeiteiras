@@ -16,16 +16,175 @@
     {% include "partials/_sidebar.html" %}
 
     <main class="layout__main">
-        <header class="page-header">
-            <h1 class="page-header__title">Configurações</h1>
-            <p class="page-header__subtitle">Preferências da conta e do sistema</p>
-        </header>
+        <div class="page-content page-content--wide">
 
-        {# Protótipo visual: nada configurável ainda. #}
-        <section class="placeholder" aria-label="Conteúdo em construção">
-            <p class="placeholder__text">Configurações ainda não implementadas — em construção.</p>
-        </section>
+            <header class="page-header">
+                <h1 class="page-header__title">Configurações</h1>
+                <p class="page-header__subtitle">Sua conta: dados pessoais, senha e exclusão</p>
+            </header>
+
+            <section class="profile-hero" aria-label="Sua conta">
+                <span class="avatar avatar--lg" aria-hidden="true">{{ iniciais }}</span>
+                <div>
+                    <div class="profile-hero__name">
+                        {{ nome|default:email }}
+                        {% if cargo_label %}<span class="badge {% if cargo == 'administrador' %}badge--ok{% endif %}">{{ cargo_label }}</span>{% endif %}
+                    </div>
+                    <div class="profile-hero__meta">{{ email }}</div>
+                </div>
+            </section>
+
+            {% if messages %}
+                <ul class="form__messages">
+                    {% for message in messages %}
+                        <li class="form__message form__message--{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <div class="account">
+
+                {# Um cartão por vez: o link carrega a tela com ?secao=, e só a seção escolhida é desenhada. #}
+                <nav class="subnav" aria-label="Seções da conta">
+                    <a class="subnav__link {% if secao == 'dados' %}subnav__link--active{% endif %}"
+                       href="{% url 'configuracoes:index' %}?secao=dados" {% if secao == 'dados' %}aria-current="page"{% endif %}>Dados pessoais</a>
+                    <a class="subnav__link {% if secao == 'senha' %}subnav__link--active{% endif %}"
+                       href="{% url 'configuracoes:index' %}?secao=senha" {% if secao == 'senha' %}aria-current="page"{% endif %}>Senha</a>
+                    <a class="subnav__link subnav__link--danger {% if secao == 'excluir' %}subnav__link--active{% endif %}"
+                       href="{% url 'configuracoes:index' %}?secao=excluir" {% if secao == 'excluir' %}aria-current="page"{% endif %}>Excluir conta</a>
+                </nav>
+
+                <div class="account__content">
+
+                    {% if secao == "dados" %}
+                    <section class="panel" id="dados" aria-labelledby="titulo-dados">
+                        <h2 class="panel__title" id="titulo-dados">Dados pessoais</h2>
+
+                        <form class="form" action="{% url 'configuracoes:salvar_perfil' %}" method="post" novalidate>
+                            {% csrf_token %}
+
+                            <div class="form-grid">
+                                <div class="form__field">
+                                    <label class="form__label" for="nome">Nome completo</label>
+                                    <input class="form__input" type="text" id="nome" name="nome" required
+                                           value="{{ nome }}" autocomplete="name">
+                                </div>
+
+                                <div class="form__field">
+                                    <label class="form__label" for="email">E-mail</label>
+                                    <input class="form__input" type="email" id="email" name="email" required
+                                           value="{{ email }}" autocomplete="email">
+                                </div>
+
+                                <div class="form__field">
+                                    <label class="form__label" for="cargo">Cargo / Permissão</label>
+                                    <input class="form__input" type="text" id="cargo" value="{{ cargo_label }}" disabled>
+                                </div>
+
+                                <div class="form__field">
+                                    <label class="form__label" for="senha_perfil">Senha atual</label>
+                                    <input class="form__input" type="password" id="senha_perfil" name="senha_atual"
+                                           placeholder="••••••••" autocomplete="current-password">
+                                    <p class="note">Só é necessária ao trocar o e-mail. Enviaremos um link de confirmação ao novo endereço.</p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <button class="btn btn--primary" type="submit">Salvar alterações</button>
+                            </div>
+                        </form>
+                    </section>
+                    {% endif %}
+
+                    {% if secao == "senha" %}
+                    <section class="panel" id="senha" aria-labelledby="titulo-senha">
+                        <h2 class="panel__title" id="titulo-senha">Alterar senha</h2>
+
+                        <form class="form" action="{% url 'configuracoes:alterar_senha' %}" method="post" novalidate>
+                            {% csrf_token %}
+
+                            <div class="form-grid form-grid--3">
+                                <div class="form__field">
+                                    <label class="form__label" for="senha_atual">Senha atual</label>
+                                    <input class="form__input" type="password" id="senha_atual" name="senha_atual" required
+                                           placeholder="••••••••" autocomplete="current-password">
+                                </div>
+
+                                <div class="form__field">
+                                    <label class="form__label" for="nova_senha">Nova senha</label>
+                                    <input class="form__input" type="password" id="nova_senha" name="nova_senha" required
+                                           minlength="8" placeholder="••••••••" autocomplete="new-password">
+                                </div>
+
+                                <div class="form__field">
+                                    <label class="form__label" for="confirmar_senha">Confirmar nova senha</label>
+                                    <input class="form__input" type="password" id="confirmar_senha" name="confirmar_senha" required
+                                           minlength="8" placeholder="••••••••" autocomplete="new-password">
+                                </div>
+                            </div>
+
+                            <p class="note">Mínimo de 8 caracteres, com letras e números. Não use seu nome, seu e-mail nem senhas comuns.</p>
+
+                            <div>
+                                <button class="btn btn--primary" type="submit">Alterar senha</button>
+                            </div>
+                        </form>
+                    </section>
+                    {% endif %}
+
+                    {% if secao == "excluir" %}
+                    <section class="panel panel--danger" id="excluir" aria-labelledby="titulo-excluir">
+                        <h2 class="panel__title" id="titulo-excluir">Excluir conta</h2>
+
+                        <p class="note">
+                            Ação permanente: sua conta e o acesso ao sistema serão removidos e não poderão ser recuperados.
+                            Os dados do rebanho, das ordenhas e dos sensores não são afetados.
+                        </p>
+
+                        {% if exclusao_ativa %}
+                            <div>
+                                <button class="btn btn--danger" type="button" data-abrir-dialogo="dialogo-excluir">Excluir minha conta</button>
+                            </div>
+
+                            {# A confirmação e a senha ficam na janela; o `confirmo` oculto é o que o servidor exige. #}
+                            <dialog class="dialog" id="dialogo-excluir" aria-labelledby="dialogo-excluir-titulo">
+                                <form class="form dialog__body" action="{% url 'configuracoes:excluir_conta' %}" method="post" novalidate>
+                                    {% csrf_token %}
+                                    <input type="hidden" name="confirmo" value="on">
+
+                                    <h2 class="dialog__title" id="dialogo-excluir-titulo">Excluir sua conta?</h2>
+                                    <p class="note">
+                                        Esta ação é definitiva: você perderá o acesso ao sistema e não poderá desfazer.
+                                        Confirme sua senha para continuar.
+                                    </p>
+
+                                    <div class="form__field">
+                                        <label class="form__label" for="senha_exclusao">Sua senha</label>
+                                        <input class="form__input" type="password" id="senha_exclusao" name="senha_atual" required
+                                               placeholder="••••••••" autocomplete="current-password">
+                                    </div>
+
+                                    <div class="dialog__actions">
+                                        <button class="btn btn--secondary" type="button" data-fechar-dialogo>Cancelar</button>
+                                        <button class="btn btn--danger" type="submit">Excluir definitivamente</button>
+                                    </div>
+                                </form>
+                            </dialog>
+                        {% else %}
+                            <p class="form__message form__message--info">Exclusão não habilitada.</p>
+                        {% endif %}
+                    </section>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
     </main>
 
 </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/dialogo.js' %}" defer></script>
 {% endblock %}

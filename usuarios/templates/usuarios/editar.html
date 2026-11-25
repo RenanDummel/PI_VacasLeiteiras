@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ usuario.nome|default:usuario.email }} · Usuários · AgroSmart{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block body_class %}page-usuarios{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    {% include "partials/_sidebar.html" %}
+
+    <main class="layout__main">
+        <div class="page-content page-content--wide">
+
+            <header class="page-header">
+                <a class="page-header__back" href="{% url 'usuarios:index' %}">&larr; Usuários</a>
+                <h1 class="page-header__title">Gerenciar usuário</h1>
+            </header>
+
+            <section class="profile-hero" aria-label="Usuário">
+                <span class="avatar avatar--lg" aria-hidden="true">{{ usuario.iniciais }}</span>
+                <div>
+                    <div class="profile-hero__name">
+                        {{ usuario.nome|default:usuario.email }}
+                        <span class="badge {% if usuario.cargo == 'administrador' %}badge--ok{% endif %}">{{ usuario.cargo_label }}</span>
+                    </div>
+                    <div class="profile-hero__meta">
+                        {{ usuario.email }}
+                        {% if usuario.criado %}· conta criada em {{ usuario.criado|date:"d/m/Y" }}{% endif %}
+                        · {% if usuario.ultimo_acesso %}último acesso em {{ usuario.ultimo_acesso|date:"d/m/Y H:i" }}{% else %}nunca entrou{% endif %}
+                    </div>
+                </div>
+            </section>
+
+            {% if messages %}
+                <ul class="form__messages">
+                    {% for message in messages %}
+                        <li class="form__message form__message--{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <div class="split">
+
+                <section class="panel" aria-labelledby="titulo-dados">
+                    <h2 class="panel__title" id="titulo-dados">Dados e permissão</h2>
+
+                    <form class="form" action="{% url 'usuarios:salvar' usuario.id %}" method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="form__field">
+                            <label class="form__label" for="nome">Nome completo</label>
+                            <input class="form__input" type="text" id="nome" name="nome" required value="{{ nome }}">
+                        </div>
+
+                        <div class="form__field">
+                            <label class="form__label" for="email">E-mail</label>
+                            <input class="form__input" type="email" id="email" name="email" required value="{{ email }}">
+                            <p class="note">O novo e-mail vale imediatamente, sem link de confirmação.</p>
+                        </div>
+
+                        <div class="form__field">
+                            <label class="form__label" for="cargo">Cargo / Permissão</label>
+                            <select class="form__input form__select" id="cargo" name="cargo">
+                                {% for valor, rotulo in cargos %}
+                                    <option value="{{ valor }}" {% if cargo == valor %}selected{% endif %}>{{ rotulo }}</option>
+                                {% endfor %}
+                            </select>
+                            <p class="note">Administradores acessam a gestão de usuários.</p>
+                        </div>
+
+                        <div>
+                            <button class="btn btn--primary" type="submit">Salvar alterações</button>
+                        </div>
+                    </form>
+                </section>
+
+                <div class="split__aside">
+
+                    <section class="panel" aria-labelledby="titulo-senha">
+                        <h2 class="panel__title" id="titulo-senha">Redefinir senha</h2>
+
+                        <form class="form" action="{% url 'usuarios:redefinir_senha' usuario.id %}" method="post" novalidate>
+                            {% csrf_token %}
+
+                            <div class="form__field">
+                                <label class="form__label" for="nova_senha">Nova senha</label>
+                                <input class="form__input" type="password" id="nova_senha" name="nova_senha" required
+                                       minlength="8" placeholder="••••••••" autocomplete="new-password">
+                            </div>
+
+                            <div class="form__field">
+                                <label class="form__label" for="confirmar_senha">Confirmar nova senha</label>
+                                <input class="form__input" type="password" id="confirmar_senha" name="confirmar_senha" required
+                                       minlength="8" placeholder="••••••••" autocomplete="new-password">
+                                <p class="note">Mínimo de 8 caracteres, com letras e números. Informe-a à pessoa por um canal seguro.</p>
+                            </div>
+
+                            <div>
+                                <button class="btn btn--primary" type="submit">Redefinir senha</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="panel panel--danger" aria-labelledby="titulo-excluir">
+                        <h2 class="panel__title" id="titulo-excluir">Excluir usuário</h2>
+                        <p class="note">Ação permanente: a conta e o acesso dessa pessoa serão removidos.</p>
+
+                        <div>
+                            <button class="btn btn--danger" type="button" data-abrir-dialogo="dialogo-excluir">Excluir usuário</button>
+                        </div>
+
+                        {# A janela pede a confirmação; o `confirmo` oculto é o que o servidor exige. #}
+                        <dialog class="dialog" id="dialogo-excluir" aria-labelledby="dialogo-excluir-titulo">
+                            <form class="form dialog__body" action="{% url 'usuarios:excluir' usuario.id %}" method="post" novalidate>
+                                {% csrf_token %}
+                                <input type="hidden" name="confirmo" value="on">
+
+                                <h2 class="dialog__title" id="dialogo-excluir-titulo">Excluir {{ usuario.nome|default:usuario.email }}?</h2>
+                                <p class="note">
+                                    Esta ação é definitiva: a conta e o acesso dessa pessoa serão removidos e não poderão ser recuperados.
+                                </p>
+
+                                <div class="dialog__actions">
+                                    <button class="btn btn--secondary" type="button" data-fechar-dialogo autofocus>Cancelar</button>
+                                    <button class="btn btn--danger" type="submit">Excluir definitivamente</button>
+                                </div>
+                            </form>
+                        </dialog>
+                    </section>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/dialogo.js' %}" defer></script>
+{% endblock %}

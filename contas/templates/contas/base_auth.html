@@ -1,4 +1,4 @@
-{# Esqueleto comum ao login e ao cadastro: o card centralizado só muda de título, campos e rodapé. #}
+{# Esqueleto das telas de acesso: o card centralizado muda de título e campos. #}
 {% extends "base.html" %}
 {% load static %}
 
@@ -29,10 +29,6 @@
         {% endif %}
 
         {% block auth_form %}{% endblock %}
-
-        <footer class="auth-card__footer">
-            {% block auth_footer %}{% endblock %}
-        </footer>
 
     </section>
 </main>

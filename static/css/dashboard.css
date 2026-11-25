@@ -66,6 +66,243 @@
     box-shadow: var(--shadow-card);
 }
 
+/* Painel de ação destrutiva (excluir conta/usuário): mesmo card, com borda e título em vermelho. */
+.panel--danger {
+    border-color: #F1C0BB;
+}
+
+.panel--danger .panel__title {
+    color: #B42318;
+}
+
+/* O aviso fica sempre acima do formulário; sem isso o texto encosta no primeiro campo. */
+.panel--danger .note {
+    margin-bottom: var(--space-4);
+}
+
+/* Três campos curtos na mesma linha (ex: senha atual, nova e confirmação). */
+.form-grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 800px) {
+    .form-grid--3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Avatar e cabeçalho de perfil — identidade da conta (Configurações e Usuários).
+   -------------------------------------------------------------------------- */
+.avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--color-green-soft);
+    color: var(--color-green-dark);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.avatar--lg {
+    width: 64px;
+    height: 64px;
+    font-size: var(--font-size-lg);
+}
+
+.profile-hero {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+.profile-hero__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+}
+
+.profile-hero__meta {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* Célula "avatar + nome + e-mail" das listas de usuários. */
+.user-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.user-cell__name {
+    font-weight: 600;
+}
+
+.user-cell__email {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Minha conta (Configurações) — navegação lateral + um cartão por vez.
+   -------------------------------------------------------------------------- */
+.account {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+}
+
+.subnav {
+    position: sticky;
+    top: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.subnav__link {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+}
+
+.subnav__link:hover {
+    background-color: var(--color-green-soft);
+    color: var(--color-green-dark);
+}
+
+/* Seção aberta no momento. */
+.subnav__link--active {
+    background-color: var(--color-green-soft);
+    color: var(--color-green-dark);
+}
+
+.subnav__link--danger:hover,
+.subnav__link--danger.subnav__link--active {
+    background-color: #FBE3E0;
+    color: #A32A1D;
+}
+
+/* --------------------------------------------------------------------------
+   Dialog — janela de confirmação (ex: excluir conta/usuário). Sem padding no <dialog>
+   para que clicar no fundo escurecido seja distinguível de clicar na caixa.
+   -------------------------------------------------------------------------- */
+.dialog {
+    width: min(440px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 24px 60px rgba(28, 31, 26, 0.25);
+}
+
+.dialog::backdrop {
+    background-color: rgba(28, 31, 26, 0.45);
+}
+
+.dialog__body {
+    padding: var(--space-6);
+}
+
+.dialog__title {
+    color: #B42318;
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+}
+
+.dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.account__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+
+/* --------------------------------------------------------------------------
+   Gerenciar usuário — formulário principal à esquerda; senha e exclusão numa coluna lateral.
+   -------------------------------------------------------------------------- */
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+}
+
+.split__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+/* Bloco recolhível (ex: "Novo usuário"): só o título aparece até a pessoa abrir. */
+.disclosure > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.disclosure > summary::-webkit-details-marker {
+    display: none;
+}
+
+.disclosure > summary::after {
+    content: "+";
+    color: var(--color-green);
+    font-size: var(--font-size-xl);
+    line-height: 1;
+}
+
+.disclosure[open] > summary::after {
+    content: "\2013";
+}
+
+.disclosure[open] > summary {
+    margin-bottom: var(--space-5);
+}
+
+@media (max-width: 900px) {
+    .account,
+    .split {
+        /* minmax(0, …): sem isso os campos do formulário alargam a coluna além da tela. */
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .subnav {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}
+
 .panel__title {
     margin-bottom: var(--space-5);
     font-size: var(--font-size-lg);
@@ -201,6 +438,25 @@
     font-size: var(--font-size-md);
 }
 
+/* Formulário dentro de uma célula da tabela: select e botão lado a lado. */
+.row-form {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+}
+
+.row-form .form__select {
+    min-width: 160px;
+}
+
+/* Checkbox com texto ao lado (ex: confirmação de exclusão). */
+.form__check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+}
+
 /* Barra de filtros numa única linha; o botão não estica como em .form. */
 .filters {
     display: flex;
@@ -218,8 +474,20 @@
    -------------------------------------------------------------------------- */
 .report-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: var(--space-4);
+}
+
+@media (max-width: 900px) {
+    .report-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .report-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .report-card {

@@ -109,3 +109,39 @@ class SerieDiariaTests(SimpleTestCase):
     def test_sem_nenhum_dado_nao_divide_por_zero(self):
         serie = serie_diaria({}, self.HOJE, dias=3)
         self.assertEqual([d["pct"] for d in serie], [0, 0, 0])
+
+
+class ExportacaoPdfTests(SimpleTestCase):
+    """Gera os PDFs a partir de contextos fictícios (sem banco)."""
+
+    def _ctx_umidade(self, linhas):
+        resumo = {
+            "total_sensores": len(linhas), "media": 70.0, "minima": 52.0, "maxima": 86.0,
+            "situacao_media": "ideal", "situacao_media_label": "Ideal", "fora_da_faixa": 2,
+            "sem_leitura": 0, "alertas_qtd": 3, "alertas_maior": 86.0,
+            "producao_qtd": 10, "producao_total": 150.0, "producao_media": 15.0,
+        }
+        return {"linhas": linhas, "resumo": resumo, "filtro_situacao": "",
+                "umidade_min": 60.0, "umidade_max": 80.0}
+
+    def test_pdf_de_umidade_e_valido(self):
+        from types import SimpleNamespace
+
+        from . import exportacao
+        from .pdf import gerar_pdf
+
+        linhas = [
+            {"sensor": SimpleNamespace(__str__=lambda s: "Sensor #1"), "umidade": 86.0,
+             "situacao": "alta", "situacao_label": "Umidade alta"},
+            {"sensor": "Sensor #2 <b>&</b>", "umidade": None,
+             "situacao": "sem_dados", "situacao_label": "Sem leitura"},
+        ]
+        pdf = gerar_pdf(exportacao.umidade(self._ctx_umidade(linhas)))
+        self.assertTrue(pdf.startswith(b"%PDF"))
+
+    def test_pdf_sem_linhas_nao_quebra(self):
+        from . import exportacao
+        from .pdf import gerar_pdf
+
+        pdf = gerar_pdf(exportacao.umidade(self._ctx_umidade([])))
+        self.assertTrue(pdf.startswith(b"%PDF"))

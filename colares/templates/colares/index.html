@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Colares · AgroSmart{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block body_class %}page-colares{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    {% include "partials/_sidebar.html" %}
+
+    <main class="layout__main">
+        <div class="page-content page-content--wide">
+
+            <header class="page-header">
+                <h1 class="page-header__title">Colares</h1>
+                <p class="page-header__subtitle">Acompanhe as coleiras do rebanho, vincule-as às vacas e veja quais pararam de reportar</p>
+            </header>
+
+            {% if messages %}
+                <ul class="form__messages">
+                    {% for message in messages %}
+                        <li class="form__message form__message--{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <section class="stat-grid" aria-label="Resumo das coleiras">
+                <div class="stat-card">
+                    <div class="stat-card__label">Coleiras</div>
+                    <div class="stat-card__value">{{ resumo.total }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__label">Vinculadas</div>
+                    <div class="stat-card__value">{{ resumo.vinculadas }}</div>
+                    <div class="stat-card__hint">{{ resumo.disponiveis }} disponíve{{ resumo.disponiveis|pluralize:"l,is" }}</div>
+                </div>
+                <div class="stat-card {% if resumo.sem_leitura_recente %}stat-card--alert{% endif %}">
+                    <div class="stat-card__label">Sem leitura recente</div>
+                    <div class="stat-card__value">{{ resumo.sem_leitura_recente }}</div>
+                    <div class="stat-card__hint">há mais de {{ limite_minutos }} min ou nunca reportaram</div>
+                </div>
+                <div class="stat-card {% if resumo.anormais %}stat-card--alert{% endif %}">
+                    <div class="stat-card__label">Temperatura anormal</div>
+                    <div class="stat-card__value">{{ resumo.anormais }}</div>
+                    <div class="stat-card__hint">na última leitura</div>
+                </div>
+            </section>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Nova coleira</h2>
+
+                <form class="filters" action="{% url 'colares:criar' %}" method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                    <div class="form__field">
+                        <label class="form__label" for="nova_vaca">Vincular a uma vaca (opcional)</label>
+                        <select class="form__input form__select" id="nova_vaca" name="vaca">
+                            <option value="">Deixar disponível</option>
+                            {% for v in vacas_livres %}
+                                <option value="{{ v.vac_id }}">{{ v }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button class="btn btn--primary" type="submit">Adicionar coleira</button>
+                </form>
+            </section>
+
+            <form class="panel panel--compact filters" method="get" novalidate aria-label="Filtros">
+                <div class="form__field">
+                    <label class="form__label" for="filtro_vinculo">Vínculo</label>
+                    <select class="form__input form__select" id="filtro_vinculo" name="vinculo">
+                        <option value="">Todas</option>
+                        {% for codigo, nome in vinculos %}
+                            <option value="{{ codigo }}" {% if filtro_vinculo == codigo %}selected{% endif %}>{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form__field">
+                    <label class="form__label" for="filtro_leitura">Leitura</label>
+                    <select class="form__input form__select" id="filtro_leitura" name="leitura">
+                        <option value="">Todas</option>
+                        {% for codigo, nome in leituras %}
+                            <option value="{{ codigo }}" {% if filtro_leitura == codigo %}selected{% endif %}>{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button class="btn btn--primary" type="submit">Filtrar</button>
+            </form>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Coleiras cadastradas</h2>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Coleira</th>
+                                <th scope="col">Vaca</th>
+                                <th scope="col">Leitura</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in linhas %}
+                            <tr>
+                                <td>COL-{{ l.colar.col_id|stringformat:"04d" }}</td>
+                                <td>{% if l.vaca %}{{ l.vaca }}{% else %}<span class="note">disponível</span>{% endif %}</td>
+                                <td>
+                                    <span class="badge {% if l.leitura == 'em_dia' %}badge--ok{% elif l.leitura == 'atrasada' %}badge--warn{% endif %}">{{ l.leitura_label }}</span>
+                                </td>
+                                <td>
+                                    {% if l.vaca %}
+                                        <form method="post" action="{% url 'colares:desvincular' l.colar.col_id %}"
+                                              onsubmit="return confirm('Desvincular COL-{{ l.colar.col_id|stringformat:"04d" }} de {{ l.vaca|escapejs }}?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button class="btn btn--secondary btn--sm" type="submit">Desvincular</button>
+                                        </form>
+                                    {% elif vacas_livres %}
+                                        <form class="row-form" method="post" action="{% url 'colares:vincular' l.colar.col_id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <select class="form__input form__select" name="vaca" aria-label="Vaca para COL-{{ l.colar.col_id|stringformat:'04d' }}" required>
+                                                <option value="" disabled selected>Escolher vaca…</option>
+                                                {% for v in vacas_livres %}
+                                                    <option value="{{ v.vac_id }}">{{ v }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button class="btn btn--primary btn--sm" type="submit">Vincular</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="note">Sem vacas ativas sem coleira</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4">Nenhuma coleira encontrada.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Como ler esta tela</h2>
+                <ul class="note">
+                    <li><strong>Em dia:</strong> a coleira reportou nos últimos {{ limite_minutos }} minutos.</li>
+                    <li><strong>Atrasada:</strong> passou desse tempo sem reportar (bateria, sinal ou coleira fora do animal).</li>
+                    <li><strong>Sem leitura:</strong> a coleira ainda não enviou nenhuma leitura.</li>
+                    <li><strong>Inativa:</strong> a coleira não está vinculada a nenhuma vaca. Ao desvincular, ela fica inativa automaticamente; ao vincular de novo, volta a mostrar a situação da leitura.</li>
+                    <li>Cada vaca ativa pode ter uma coleira. Para trocar, desvincule a atual e vincule outra.</li>
+                </ul>
+            </section>
+
+        </div>
+    </main>
+
+</div>
+{% endblock %}
