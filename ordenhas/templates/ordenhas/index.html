@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ordenha · AgroSmart{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    {% include "partials/_sidebar.html" %}
+
+    <main class="layout__main">
+        <div class="page-content page-content--wide">
+
+            <header class="page-header">
+                <h1 class="page-header__title">Ordenha</h1>
+                <p class="page-header__subtitle">Registre quantos litros cada vaca produziu na ordenha</p>
+            </header>
+
+            {% if messages %}
+                <ul class="form__messages">
+                    {% for message in messages %}
+                        <li class="form__message form__message--{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {# ---------- Lançamento ---------- #}
+            <section class="panel panel--compact" aria-labelledby="titulo-lancar">
+                <h2 class="panel__title" id="titulo-lancar">Lançar ordenha</h2>
+
+                {% if linhas %}
+                <form id="form-ordenha" action="{% url 'ordenhas:lancar' %}" method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="filters">
+                        <div class="form__field">
+                            <label class="form__label" for="data">Data</label>
+                            <input class="form__input" type="date" id="data" name="data"
+                                   value="{{ data }}" max="{{ hoje|date:'Y-m-d' }}" required>
+                        </div>
+                        <div class="form__field">
+                            <label class="form__label" for="hora">Horário</label>
+                            <input class="form__input" type="time" id="hora" name="hora" value="{{ hora }}" required>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Vaca</th>
+                                    <th scope="col">Última ordenha</th>
+                                    <th scope="col">Média por ordenha</th>
+                                    <th scope="col">Litros agora</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for l in linhas %}
+                                <tr>
+                                    <td><label for="litros_{{ l.vaca.vac_id }}">{{ l.vaca }}</label></td>
+                                    <td>
+                                        {% if l.vaca.ultima_litros is not None %}
+                                            {{ l.vaca.ultima_litros|floatformat:1 }} L
+                                            {% if l.vaca.ultima_data %}<span class="note">· {{ l.vaca.ultima_data|date:"d/m H:i" }}</span>{% endif %}
+                                        {% else %}
+                                            <span class="note">nenhuma ainda</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{% if l.vaca.media_litros is not None %}{{ l.vaca.media_litros|floatformat:1 }} L{% else %}<span class="note">—</span>{% endif %}</td>
+                                    <td>
+                                        <div class="input-unit">
+                                            <input class="form__input{% if l.erro %} form__input--error{% endif %}"
+                                                   type="text" inputmode="decimal" autocomplete="off" placeholder="0,0"
+                                                   id="litros_{{ l.vaca.vac_id }}" name="litros_{{ l.vaca.vac_id }}"
+                                                   value="{{ l.valor }}" data-litros
+                                                   {% if l.erro %}aria-invalid="true" aria-describedby="erro_{{ l.vaca.vac_id }}"{% endif %}>
+                                            <span class="input-unit__suffix" aria-hidden="true">L</span>
+                                        </div>
+                                        {% if l.erro %}<span class="field-error" id="erro_{{ l.vaca.vac_id }}">{{ l.erro }}</span>{% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="launch-bar">
+                        <p class="note" id="lancamento-resumo" aria-live="polite">Preencha só as vacas ordenhadas; as que ficarem em branco são ignoradas.</p>
+                        <button class="btn btn--primary" type="submit">Salvar ordenha</button>
+                    </div>
+                </form>
+                {% else %}
+                    <p class="note">Não há vacas ativas no rebanho. <a class="link" href="{% url 'rebanho:cadastrar_vaca' %}">Cadastre uma vaca</a> para lançar ordenhas.</p>
+                {% endif %}
+            </section>
+
+            {# ---------- Ordenhas do dia ---------- #}
+            <section class="panel panel--compact" aria-labelledby="titulo-dia">
+                <div class="panel__header">
+                    <h2 class="panel__title" id="titulo-dia">
+                        Ordenhas de {% if dia == hoje %}hoje{% else %}{{ dia|date:"d/m/Y" }}{% endif %}
+                    </h2>
+
+                    <form class="day-nav" method="get" action="{% url 'ordenhas:index' %}" aria-label="Escolher dia">
+                        <a class="btn btn--secondary btn--sm" href="?dia={{ dia_anterior|date:'Y-m-d' }}" title="Dia anterior" aria-label="Dia anterior">&lsaquo;</a>
+                        <input class="form__input" type="date" name="dia" value="{{ dia|date:'Y-m-d' }}"
+                               max="{{ hoje|date:'Y-m-d' }}" aria-label="Dia">
+                        <button class="btn btn--secondary btn--sm" type="submit">Ver</button>
+                        {% if dia_seguinte %}
+                            <a class="btn btn--secondary btn--sm" href="?dia={{ dia_seguinte|date:'Y-m-d' }}" title="Dia seguinte" aria-label="Dia seguinte">&rsaquo;</a>
+                        {% endif %}
+                    </form>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-card__label">Leite no dia</div>
+                        <div class="stat-card__value">{{ resumo.total|floatformat:1 }} L</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Vacas ordenhadas</div>
+                        <div class="stat-card__value">{{ resumo.vacas }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Ordenhas lançadas</div>
+                        <div class="stat-card__value">{{ resumo.qtd }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Média por ordenha</div>
+                        <div class="stat-card__value">{% if resumo.media is not None %}{{ resumo.media|floatformat:1 }} L{% else %}—{% endif %}</div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Horário</th>
+                                <th scope="col">Vaca</th>
+                                <th scope="col">Litros</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for o in ordenhas %}
+                            <tr>
+                                <td>{{ o.ord_data_hora|date:"H:i" }}</td>
+                                <td>{{ o.ord_vac }}</td>
+                                <td>{% if o.ord_litros is not None %}{{ o.ord_litros|floatformat:1 }} L{% else %}—{% endif %}</td>
+                                <td>
+                                    <form method="post" action="{% url 'ordenhas:excluir' o.ord_id %}"
+                                          onsubmit="return confirm('Excluir a ordenha de {{ o.ord_vac|escapejs }} ({{ o.ord_litros|floatformat:1 }} L às {{ o.ord_data_hora|date:"H:i" }})?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{% url 'ordenhas:index' %}?dia={{ dia|date:'Y-m-d' }}">
+                                        <button class="btn btn--secondary btn--sm" type="submit">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4">Nenhuma ordenha lançada neste dia.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Dicas</h2>
+                <ul class="note">
+                    <li>Depois de digitar os litros de uma vaca, aperte <strong>Enter</strong> para ir direto para a próxima.</li>
+                    <li>Pode usar vírgula ou ponto (18,5 ou 18.5). Valores acima de {{ litros_max }} L são recusados, pois quase sempre são erro de digitação.</li>
+                    <li>Errou um valor? Exclua o lançamento na lista do dia e lance de novo.</li>
+                    <li>Lançar a mesma vaca duas vezes no mesmo dia e horário não duplica: o segundo lançamento é ignorado.</li>
+                </ul>
+            </section>
+
+        </div>
+    </main>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/ordenha.js' %}" defer></script>
+{% endblock %}

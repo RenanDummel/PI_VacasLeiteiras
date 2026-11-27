@@ -185,11 +185,6 @@ class PermissoesTests(SimpleTestCase):
         for conta in ({}, {"app_metadata": None}, {"app_metadata": {"cargo": "root"}}):
             self.assertEqual(permissoes.cargo_da_conta(conta), "operador")
 
-    def test_eh_administrador(self):
-        self.assertTrue(permissoes.eh_administrador({"cargo": "administrador"}))
-        self.assertFalse(permissoes.eh_administrador({"cargo": "operador"}))
-        self.assertFalse(permissoes.eh_administrador(None))
-
 
 class SessaoTests(SimpleTestCase):
     def test_login_guarda_o_cargo_de_app_metadata(self):

@@ -69,8 +69,8 @@ def producao_temperatura(ctx):
             f"<b>Temperatura anormal:</b> fora de {num(ctx['temp_min'])}–{num(ctx['temp_max'])} °C (possível doença).",
             f"<b>Produção baixa:</b> média por ordenha abaixo de {ctx['fracao_baixa']}% da média do rebanho.",
             "<b>Investigar:</b> temperatura anormal <i>e</i> produção baixa ao mesmo tempo — prioridade para avaliação.",
-            "A temperatura é a última leitura da coleira. As ordenhas ainda não têm data registrada, "
-            "então o relatório usa o acumulado, não a produção por dia.",
+            "A temperatura é a última leitura da coleira. A produção é o acumulado de todas as "
+            "ordenhas registradas, não a produção por dia.",
         ],
     )
 
@@ -127,8 +127,8 @@ def umidade(ctx):
         notas=[
             f"<b>Ideal:</b> umidade entre {num(ctx['umidade_min'], 0)}% e {num(ctx['umidade_max'], 0)}%.",
             "<b>Umidade alta / baixa:</b> acima ou abaixo dessa faixa.",
-            "As leituras dos sensores e as ordenhas ainda não têm data registrada nem vínculo entre si. "
-            "Por isso a produção é a do rebanho todo, ao lado da umidade atual, e não há comparação dia a dia.",
+            "Os sensores não têm vínculo com as vacas nem com as ordenhas. Por isso a produção é o "
+            "acumulado do rebanho todo, ao lado da umidade atual, e não há comparação dia a dia.",
         ],
     )
 
@@ -171,7 +171,7 @@ def ph(ctx):
         notas=[
             f"<b>Ideal:</b> pH entre {num(ctx['ph_min'])} e {num(ctx['ph_max'])}.",
             "<b>pH alto / baixo:</b> acima ou abaixo dessa faixa (água alcalina ou ácida).",
-            "As leituras dos sensores e as ordenhas ainda não têm data registrada nem vínculo entre si. "
-            "Por isso a produção é a do rebanho todo, ao lado do pH atual, e não há comparação dia a dia.",
+            "Os sensores não têm vínculo com as vacas nem com as ordenhas. Por isso a produção é o "
+            "acumulado do rebanho todo, ao lado do pH atual, e não há comparação dia a dia.",
         ],
     )

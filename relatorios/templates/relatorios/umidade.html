@@ -8,8 +8,6 @@
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% endblock %}
 
-{% block body_class %}page-relatorios{% endblock %}
-
 {% block content %}
 <div class="layout">
 
@@ -132,7 +130,7 @@
                 <ul class="note">
                     <li><strong>Ideal:</strong> umidade entre {{ umidade_min|floatformat:0 }}% e {{ umidade_max|floatformat:0 }}%.</li>
                     <li><strong>Umidade alta / baixa:</strong> acima ou abaixo dessa faixa.</li>
-                    <li>As leituras dos sensores e as ordenhas ainda não têm data registrada nem vínculo entre si. Por isso a produção é a do rebanho todo, ao lado da umidade atual, e não há comparação dia a dia.</li>
+                    <li>Os sensores não têm vínculo com as vacas nem com as ordenhas. Por isso a produção é o acumulado do rebanho todo, ao lado da umidade atual, e não há comparação dia a dia.</li>
                 </ul>
             </section>
 

@@ -150,8 +150,8 @@ def classificar_umidade(umidade):
 def montar_relatorio_umidade(situacao=None):
     """Monta as linhas (uma por sensor), o resumo de umidade e a produção do rebanho.
 
-    As tabelas `sensor` e `ordenha` não têm data nem vínculo entre si, então a produção
-    é mostrada para o rebanho todo, ao lado da umidade atual — não há cruzamento por dia.
+    Os sensores não têm vínculo com as vacas nem com as ordenhas, então a produção é o
+    acumulado do rebanho todo, ao lado da umidade atual — não há cruzamento por dia.
     """
     sensores = list(Sensor.objects.order_by("sen_id"))
 
@@ -227,8 +227,8 @@ def classificar_ph(ph):
 def montar_relatorio_ph(situacao=None):
     """Monta as linhas (uma por sensor), o resumo de pH da água e a produção do rebanho.
 
-    Mesma limitação do relatório de umidade: `sensor` e `ordenha` não têm data nem vínculo
-    entre si, então a produção é a do rebanho todo, ao lado do pH atual.
+    Mesma limitação do relatório de umidade: os sensores não têm vínculo com as ordenhas,
+    então a produção é o acumulado do rebanho todo, ao lado do pH atual.
     """
     sensores = list(Sensor.objects.order_by("sen_id"))
 

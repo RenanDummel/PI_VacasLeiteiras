@@ -10,7 +10,6 @@ import requests
 # Mensagens de erro do GoTrue traduzidas para o que aparece na tela.
 _KNOWN_ERRORS = {
     "Invalid login credentials": "E-mail ou senha inválidos.",
-    "User already registered": "Já existe uma conta com este e-mail.",
     "Email not confirmed": "Confirme seu e-mail antes de entrar (verifique sua caixa de entrada).",
     "Password should be at least 6 characters": "A senha deve ter pelo menos 6 caracteres.",
     "New password should be different from the old password.": "A nova senha deve ser diferente da atual.",
@@ -31,7 +30,7 @@ class SupabaseAuthError(Exception):
 
 def _headers(access_token=None, api_key=None):
     # Supabase exige tanto `apikey` quanto `Authorization` em toda chamada;
-    # para endpoints públicos (signup/login) o Bearer também é a anon key.
+    # para endpoints públicos (login) o Bearer também é a anon key.
     # `api_key` troca a anon key pela chave de admin (service_role), só para as rotas /admin.
     chave = api_key or settings.SUPABASE_ANON_KEY
     return {
@@ -72,15 +71,6 @@ def _request(method, path, *, access_token=None, api_key=None, **kwargs):
 def _friendly_error(payload):
     raw = payload.get("error_description") or payload.get("msg") or payload.get("error") or ""
     return _KNOWN_ERRORS.get(raw, raw or "Não foi possível completar a operação.")
-
-
-def sign_up(email, password, user_metadata=None):
-    """Cria a conta no Supabase Auth. Retorna a sessão (access_token) se a confirmação
-    de e-mail estiver desativada no projeto, ou um payload sem sessão caso contrário."""
-    return _request(
-        "POST", "signup",
-        json={"email": email, "password": password, "data": user_metadata or {}},
-    )
 
 
 def sign_in(email, password):

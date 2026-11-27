@@ -55,10 +55,6 @@ def producao_temperatura_pdf(request):
     return _pdf_response(relatorio, "relatorio-producao-temperatura")
 
 
-@login_required
-def temperatura(request):
-    return HttpResponse("Relatório de temperatura.")
-
 def _ctx_umidade(request):
     situacao = request.GET.get("situacao", "")
 
@@ -85,10 +81,6 @@ def umidade_pdf(request):
     return _pdf_response(exportacao.umidade(_ctx_umidade(request)), "relatorio-umidade")
 
 
-@login_required
-def temperatura_corporal(request):
-    return HttpResponse("Relatório de temperatura corporal.")
-
 def _ctx_ph(request):
     situacao = request.GET.get("situacao", "")
 
@@ -113,8 +105,3 @@ def ph(request):
 @login_required
 def ph_pdf(request):
     return _pdf_response(exportacao.ph(_ctx_ph(request)), "relatorio-ph")
-
-
-@login_required
-def thi(request):
-    return HttpResponse("Relatório THI.")

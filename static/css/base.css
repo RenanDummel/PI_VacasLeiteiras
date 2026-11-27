@@ -167,11 +167,6 @@ select:focus-visible {
     font-weight: 600;
 }
 
-.form__hint {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-}
-
 .form__input {
     width: 100%;
     padding: var(--space-2) var(--space-3);

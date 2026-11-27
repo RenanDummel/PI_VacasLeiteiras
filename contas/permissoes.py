@@ -17,7 +17,3 @@ def cargo_da_conta(usuario):
     """
     cargo = (usuario.get("app_metadata") or {}).get("cargo")
     return cargo if cargo in CARGOS else OPERADOR
-
-
-def eh_administrador(usuario_sessao):
-    return bool(usuario_sessao) and usuario_sessao.get("cargo") == ADMINISTRADOR

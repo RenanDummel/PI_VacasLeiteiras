@@ -1,6 +1,6 @@
 # PI Vacas Leiteiras
 
-Projeto integrador (4º semestre) — sistema de gestão de rebanho leiteiro com monitoramento via coleiras (IoT). O login usa autenticação real via Supabase Auth; as demais telas (rebanho, relatórios) ainda são protótipo visual e não persistem dados reais.
+Projeto integrador (4º semestre) — sistema de gestão de rebanho leiteiro com monitoramento via coleiras (IoT). O login usa o Supabase Auth, e as telas de rebanho, coleiras e relatórios leem e gravam dados reais no Postgres do Supabase.
 
 ## Stack
 
@@ -15,7 +15,8 @@ Projeto integrador (4º semestre) — sistema de gestão de rebanho leiteiro com
 - `rebanho` — cadastro de vacas
 - `usuarios` — gestão de usuários (somente administradores): criar, editar, redefinir senha e excluir
 - `colares` — inventário de coleiras: leitura mais recente, vínculo com as vacas e alerta de coleiras que pararam de reportar
-- `relatorios` — relatórios de sensores (temperatura, umidade, pH, THI, localização)
+- `ordenhas` — lançamento manual da ordenha: litros de cada vaca por data e horário, lista do dia e exclusão de lançamentos errados
+- `relatorios` — relatórios de produção × temperatura corporal, umidade do estábulo e pH da água, com exportação em PDF
 
 ## Como rodar
 

@@ -8,8 +8,6 @@
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% endblock %}
 
-{% block body_class %}page-relatorios{% endblock %}
-
 {% block content %}
 <div class="layout">
 
@@ -115,7 +113,7 @@
                     <li><strong>Temperatura anormal:</strong> fora de {{ temp_min|floatformat:1 }}–{{ temp_max|floatformat:1 }} °C (possível doença).</li>
                     <li><strong>Produção baixa:</strong> média por ordenha abaixo de {{ fracao_baixa }}% da média do rebanho.</li>
                     <li><strong>Investigar:</strong> temperatura anormal <em>e</em> produção baixa ao mesmo tempo — prioridade para avaliação.</li>
-                    <li>A temperatura é a última leitura da coleira. As ordenhas ainda não têm data registrada, então o relatório usa o acumulado, não a produção por dia.</li>
+                    <li>A temperatura é a última leitura da coleira. A produção é o acumulado de todas as ordenhas registradas, não a produção por dia.</li>
                 </ul>
             </section>
 

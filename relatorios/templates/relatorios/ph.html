@@ -8,8 +8,6 @@
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% endblock %}
 
-{% block body_class %}page-relatorios{% endblock %}
-
 {% block content %}
 <div class="layout">
 
@@ -132,7 +130,7 @@
                 <ul class="note">
                     <li><strong>Ideal:</strong> pH entre {{ ph_min|floatformat:1 }} e {{ ph_max|floatformat:1 }}.</li>
                     <li><strong>pH alto / baixo:</strong> acima ou abaixo dessa faixa (água alcalina ou ácida).</li>
-                    <li>As leituras dos sensores e as ordenhas ainda não têm data registrada nem vínculo entre si. Por isso a produção é a do rebanho todo, ao lado do pH atual, e não há comparação dia a dia.</li>
+                    <li>Os sensores não têm vínculo com as vacas nem com as ordenhas. Por isso a produção é o acumulado do rebanho todo, ao lado do pH atual, e não há comparação dia a dia.</li>
                 </ul>
             </section>
 

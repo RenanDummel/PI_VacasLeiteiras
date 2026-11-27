@@ -18,7 +18,6 @@ from reportlab.platypus import (
 
 # Mesma paleta de static/css/base.css e dashboard.css.
 VERDE = colors.HexColor("#4C8A1A")
-VERDE_SOFT = colors.HexColor("#ECF3E3")
 TEXTO = colors.HexColor("#1C1F1A")
 TEXTO_SUAVE = colors.HexColor("#71756B")
 BORDA = colors.HexColor("#E4E4DC")

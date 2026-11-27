@@ -11,7 +11,7 @@ SESSION_KEY = "sb_access_token"
 
 
 def save(request, session_data):
-    """Persiste os dados retornados por sign_up/sign_in/refresh_session."""
+    """Persiste os dados retornados por sign_in/refresh_session."""
     user = session_data.get("user") or {}
     metadata = user.get("user_metadata") or {}
 

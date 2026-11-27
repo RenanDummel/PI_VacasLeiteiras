@@ -60,19 +60,16 @@
                     <span>Colares</span>
                 </a>
             </li>
-            {# Ordenha oculta: ainda não tem rota. Descomente quando a tela for implementada (apontar o href para ela). #}
-            {% comment %}
+
             <li class="nav__item">
-                <a class="nav__link {% if pagina_ativa == 'ordenha' %}nav__link--active{% endif %}" href="#">
+                <a class="nav__link {% if pagina_ativa == 'ordenha' %}nav__link--active{% endif %}" href="{% url 'ordenhas:index' %}">
                     <svg class="nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <path d="M9 12h6"></path>
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
                     </svg>
                     <span>Ordenha</span>
                 </a>
             </li>
-            {% endcomment %}
 
             {# Só administradores veem (e acessam) a gestão de usuários; o servidor confere de novo em cada rota. #}
             {% if request.supabase_user.cargo == "administrador" %}
