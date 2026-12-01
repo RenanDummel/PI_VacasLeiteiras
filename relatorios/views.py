@@ -105,3 +105,30 @@ def ph(request):
 @login_required
 def ph_pdf(request):
     return _pdf_response(exportacao.ph(_ctx_ph(request)), "relatorio-ph")
+
+
+def _ctx_thi(request):
+    situacao = request.GET.get("situacao", "")
+
+    linhas, resumo = services.montar_relatorio_thi(situacao=situacao)
+
+    return {
+        "pagina_ativa": "relatorios",
+        "linhas": linhas,
+        "resumo": resumo,
+        "situacoes": [(codigo, nome) for codigo, (nome, _) in services.SITUACOES_THI.items()],
+        "filtro_situacao": situacao,
+        "thi_leve": services.THI_LIMITE_LEVE,
+        "thi_moderado": services.THI_LIMITE_MODERADO,
+        "thi_severo": services.THI_LIMITE_SEVERO,
+    }
+
+
+@login_required
+def thi(request):
+    return render(request, "relatorios/thi.html", _ctx_thi(request))
+
+
+@login_required
+def thi_pdf(request):
+    return _pdf_response(exportacao.thi(_ctx_thi(request)), "relatorio-thi")

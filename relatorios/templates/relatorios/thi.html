@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}THI · Estresse térmico · AgroSmart{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="layout">
+
+    {% include "partials/_sidebar.html" %}
+
+    <main class="layout__main">
+        <div class="page-content page-content--wide">
+
+            <header class="page-header">
+                <a class="page-header__back" href="{% url 'relatorios:index' %}">&larr; Relatórios</a>
+                <h1 class="page-header__title">THI · Estresse térmico</h1>
+                <p class="page-header__subtitle">Combine temperatura e umidade do estábulo no índice THI e veja quando o calor passa a prejudicar o conforto e a produção das vacas</p>
+            </header>
+
+            <section class="stat-grid" aria-label="Resumo do THI">
+                <div class="stat-card">
+                    <div class="stat-card__label">THI médio</div>
+                    <div class="stat-card__value">{% if resumo.media is not None %}{{ resumo.media|floatformat:1 }}{% else %}—{% endif %}</div>
+                    <div class="stat-card__hint">{{ resumo.situacao_media_label }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__label">Mínimo / máximo</div>
+                    <div class="stat-card__value">{% if resumo.minima is not None %}{{ resumo.minima|floatformat:1 }} – {{ resumo.maxima|floatformat:1 }}{% else %}—{% endif %}</div>
+                    <div class="stat-card__hint">{{ resumo.total_sensores }} sensor{{ resumo.total_sensores|pluralize:"es" }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__label">Sensores em estresse</div>
+                    <div class="stat-card__value">{{ resumo.em_estresse }}</div>
+                    <div class="stat-card__hint">{{ resumo.sem_leitura }} sem leitura</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__label">Temperatura / umidade média</div>
+                    <div class="stat-card__value">{% if resumo.temperatura_media is not None and resumo.umidade_media is not None %}{{ resumo.temperatura_media|floatformat:1 }} °C · {{ resumo.umidade_media|floatformat:0 }}%{% else %}—{% endif %}</div>
+                    <div class="stat-card__hint">do estábulo</div>
+                </div>
+            </section>
+
+            <form class="panel panel--compact filters" method="get" novalidate aria-label="Filtros">
+                <div class="form__field">
+                    <label class="form__label" for="filtro_situacao">Situação</label>
+                    <select class="form__input form__select" id="filtro_situacao" name="situacao">
+                        <option value="">Todas</option>
+                        {% for codigo, nome in situacoes %}
+                            <option value="{{ codigo }}" {% if filtro_situacao == codigo %}selected{% endif %}>{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button class="btn btn--primary" type="submit">Filtrar</button>
+                <a class="btn btn--secondary" href="{% url 'relatorios:thi_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Exportar PDF</a>
+            </form>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Sensores</h2>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Sensor</th>
+                                <th scope="col">Temperatura</th>
+                                <th scope="col">Umidade</th>
+                                <th scope="col">THI</th>
+                                <th scope="col">Situação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in linhas %}
+                            <tr>
+                                <td>{{ l.sensor }}</td>
+                                <td>{% if l.temperatura is not None %}{{ l.temperatura|floatformat:1 }} °C{% else %}—{% endif %}</td>
+                                <td>{% if l.umidade is not None %}{{ l.umidade|floatformat:1 }}%{% else %}—{% endif %}</td>
+                                <td>{% if l.thi is not None %}{{ l.thi|floatformat:1 }}{% else %}—{% endif %}</td>
+                                <td>
+                                    <span class="badge {% if l.situacao == 'severo' or l.situacao == 'moderado' %}badge--danger{% elif l.situacao == 'leve' %}badge--warn{% elif l.situacao == 'conforto' %}badge--ok{% endif %}">{{ l.situacao_label }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5">Nenhum sensor encontrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Impacto na produção</h2>
+
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-card__label">THI do estábulo</div>
+                        <div class="stat-card__value">{% if resumo.media is not None %}{{ resumo.media|floatformat:1 }}{% else %}—{% endif %}</div>
+                        <div class="stat-card__hint">{{ resumo.situacao_media_label }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Média por ordenha</div>
+                        <div class="stat-card__value">{% if resumo.producao_media is not None %}{{ resumo.producao_media|floatformat:1 }} L{% else %}—{% endif %}</div>
+                        <div class="stat-card__hint">{{ resumo.producao_qtd }} ordenha{{ resumo.producao_qtd|pluralize }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__label">Leite acumulado</div>
+                        <div class="stat-card__value">{{ resumo.producao_total|floatformat:1 }} L</div>
+                        <div class="stat-card__hint">vacas ativas</div>
+                    </div>
+                </div>
+
+                <p class="note">
+                    {% if resumo.situacao_media == "severo" %}
+                        THI médio em nível severo (a partir de {{ thi_severo|floatformat:0 }}): o calor extremo reduz bastante o consumo de alimento e a produção, e há risco para a saúde dos animais. Priorize sombra, ventilação e aspersão no estábulo e acompanhe a média por ordenha.
+                    {% elif resumo.situacao_media == "moderado" %}
+                        THI médio em estresse moderado ({{ thi_moderado|floatformat:0 }} a {{ thi_severo|floatformat:0 }}): as vacas reduzem o consumo e a produção tende a cair. Reforce ventilação, sombra e acesso à água fresca e acompanhe a média por ordenha.
+                    {% elif resumo.situacao_media == "leve" %}
+                        THI médio em estresse leve ({{ thi_leve|floatformat:0 }} a {{ thi_moderado|floatformat:0 }}): as vacas já mostram sinais de desconforto e a produção pode começar a cair. Vale reforçar a ventilação e acompanhar a média por ordenha.
+                    {% elif resumo.situacao_media == "conforto" %}
+                        THI médio abaixo de {{ thi_leve|floatformat:0 }}: as vacas estão em zona de conforto térmico e não há indício de que o clima do estábulo esteja prejudicando a produção.
+                    {% else %}
+                        Sem leituras de temperatura e umidade para avaliar o impacto na produção.
+                    {% endif %}
+                </p>
+            </section>
+
+            <section class="panel panel--compact">
+                <h2 class="panel__title">Como ler este relatório</h2>
+                <ul class="note">
+                    <li><strong>THI</strong> (índice de temperatura e umidade) combina a temperatura do ar e a umidade relativa para medir o calor que a vaca realmente sente.</li>
+                    <li><strong>Conforto:</strong> THI abaixo de {{ thi_leve|floatformat:0 }}.</li>
+                    <li><strong>Estresse leve:</strong> de {{ thi_leve|floatformat:0 }} a {{ thi_moderado|floatformat:0 }} (exclusive).</li>
+                    <li><strong>Estresse moderado:</strong> de {{ thi_moderado|floatformat:0 }} a {{ thi_severo|floatformat:0 }} (exclusive).</li>
+                    <li><strong>Estresse severo:</strong> {{ thi_severo|floatformat:0 }} ou mais.</li>
+                    <li>O THI de cada sensor usa a temperatura e a umidade lidas por ele; sensor sem uma das duas leituras fica "Sem leitura".</li>
+                    <li>Os sensores não têm vínculo com as vacas nem com as ordenhas. Por isso a produção é o acumulado do rebanho todo, ao lado do THI atual, e não há comparação dia a dia.</li>
+                </ul>
+            </section>
+
+        </div>
+    </main>
+
+</div>
+{% endblock %}

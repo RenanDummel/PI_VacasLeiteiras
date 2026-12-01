@@ -16,7 +16,7 @@ Projeto integrador (4º semestre) — sistema de gestão de rebanho leiteiro com
 - `usuarios` — gestão de usuários (somente administradores): criar, editar, redefinir senha e excluir
 - `colares` — inventário de coleiras: leitura mais recente, vínculo com as vacas e alerta de coleiras que pararam de reportar
 - `ordenhas` — lançamento manual da ordenha: litros de cada vaca por data e horário, lista do dia e exclusão de lançamentos errados
-- `relatorios` — relatórios de produção × temperatura corporal, umidade do estábulo e pH da água, com exportação em PDF
+- `relatorios` — relatórios de produção × temperatura corporal, umidade do estábulo, pH da água e estresse térmico (THI), com exportação em PDF
 
 ## Como rodar
 

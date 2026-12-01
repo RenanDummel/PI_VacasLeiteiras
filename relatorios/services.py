@@ -1,4 +1,4 @@
-"""Regras dos relatórios (produção × temperatura, umidade, pH) e dados da Visão Geral."""
+"""Regras dos relatórios (produção × temperatura, umidade, pH, THI) e dados da Visão Geral."""
 from datetime import datetime, time, timedelta
 
 from django.db.models import Avg, Count, F, Max, Min, Sum
@@ -271,6 +271,106 @@ def montar_relatorio_ph(situacao=None):
         linhas = [l for l in linhas if l["situacao"] == situacao]
 
     linhas.sort(key=lambda l: SITUACOES_PH[l["situacao"]][1])
+
+    return linhas, resumo
+
+
+# --------------------------------------------------------------------------
+# THI — índice de temperatura e umidade (estresse térmico)
+# --------------------------------------------------------------------------
+
+# Limites inferiores (inclusivos) de cada nível de estresse térmico em vacas leiteiras.
+THI_LIMITE_LEVE = 72.0
+THI_LIMITE_MODERADO = 79.0
+THI_LIMITE_SEVERO = 89.0
+
+# código -> (rótulo, prioridade).
+SITUACOES_THI = {
+    "severo": ("Estresse severo", 0),
+    "moderado": ("Estresse moderado", 1),
+    "leve": ("Estresse leve", 2),
+    "conforto": ("Conforto", 3),
+    "sem_dados": ("Sem leitura", 4),
+}
+SITUACOES_THI_ESTRESSE = ("leve", "moderado", "severo")
+
+
+def calcular_thi(temperatura, umidade):
+    """THI (NRC, 1971) a partir da temperatura do ar (°C) e da umidade relativa (%).
+
+    THI = (1,8·T + 32) − (0,55 − 0,0055·UR) · (1,8·T − 26)
+    Devolve None se faltar qualquer uma das leituras. Arredonda em 1 casa para que o valor
+    exibido e a classificação nunca discordem (ex.: 71,96 aparecendo como "72,0").
+    """
+    if temperatura is None or umidade is None:
+        return None
+    thi = (1.8 * temperatura + 32) - (0.55 - 0.0055 * umidade) * (1.8 * temperatura - 26)
+    return round(thi, 1)
+
+
+def classificar_thi(thi):
+    """Devolve o código do nível de estresse térmico de um THI (None = sem leitura)."""
+    if thi is None:
+        return "sem_dados"
+    if thi >= THI_LIMITE_SEVERO:
+        return "severo"
+    if thi >= THI_LIMITE_MODERADO:
+        return "moderado"
+    if thi >= THI_LIMITE_LEVE:
+        return "leve"
+    return "conforto"
+
+
+def montar_relatorio_thi(situacao=None):
+    """Monta as linhas (uma por sensor), o resumo do THI e a produção do rebanho.
+
+    O THI de cada sensor usa a temperatura e a umidade lidas por ele. Mesma limitação dos
+    relatórios de umidade e pH: os sensores não têm vínculo com as ordenhas, então a produção
+    é o acumulado do rebanho todo, ao lado do THI atual.
+    """
+    sensores = list(Sensor.objects.order_by("sen_id"))
+
+    linhas = []
+    for sensor in sensores:
+        thi = calcular_thi(sensor.sen_temperatura, sensor.sen_umidade)
+        codigo = classificar_thi(thi)
+        linhas.append({
+            "sensor": sensor,
+            "temperatura": sensor.sen_temperatura,
+            "umidade": sensor.sen_umidade,
+            "thi": thi,
+            "situacao": codigo,
+            "situacao_label": SITUACOES_THI[codigo][0],
+        })
+
+    valores = [l["thi"] for l in linhas if l["thi"] is not None]
+    media = round(sum(valores) / len(valores), 1) if valores else None
+
+    temperaturas = [s.sen_temperatura for s in sensores if s.sen_temperatura is not None]
+    umidades = [s.sen_umidade for s in sensores if s.sen_umidade is not None]
+
+    producao = _producao_rebanho()
+
+    resumo = {
+        "total_sensores": len(sensores),
+        "media": media,
+        "minima": min(valores) if valores else None,
+        "maxima": max(valores) if valores else None,
+        "situacao_media": classificar_thi(media),
+        "temperatura_media": sum(temperaturas) / len(temperaturas) if temperaturas else None,
+        "umidade_media": sum(umidades) / len(umidades) if umidades else None,
+        "em_estresse": sum(1 for l in linhas if l["situacao"] in SITUACOES_THI_ESTRESSE),
+        "sem_leitura": sum(1 for l in linhas if l["situacao"] == "sem_dados"),
+        "producao_qtd": producao["qtd"],
+        "producao_total": producao["total"] or 0,
+        "producao_media": producao["media"],
+    }
+    resumo["situacao_media_label"] = SITUACOES_THI[resumo["situacao_media"]][0]
+
+    if situacao in SITUACOES_THI:
+        linhas = [l for l in linhas if l["situacao"] == situacao]
+
+    linhas.sort(key=lambda l: SITUACOES_THI[l["situacao"]][1])
 
     return linhas, resumo
 

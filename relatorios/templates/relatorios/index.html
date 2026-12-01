@@ -18,7 +18,7 @@
 
             <header class="page-header">
                 <h1 class="page-header__title">Relatórios</h1>
-                <p class="page-header__subtitle">Produção × temperatura, umidade e pH</p>
+                <p class="page-header__subtitle">Produção × temperatura, umidade, pH e estresse térmico (THI)</p>
             </header>
 
             <section class="report-grid" aria-label="Relatórios disponíveis">
@@ -37,6 +37,12 @@
                 <a class="report-card" href="{% url 'relatorios:ph' %}">
                     <h2 class="report-card__title">pH da água</h2>
                     <p class="report-card__text">Acompanha o pH da água de consumo e seu possível efeito na produção de leite.</p>
+                    <span class="report-card__cta">Abrir relatório &rarr;</span>
+                </a>
+
+                <a class="report-card" href="{% url 'relatorios:thi' %}">
+                    <h2 class="report-card__title">THI · Estresse térmico</h2>
+                    <p class="report-card__text">Combina temperatura e umidade do estábulo no índice THI para indicar quando o calor passa a prejudicar o conforto e a produção do rebanho.</p>
                     <span class="report-card__cta">Abrir relatório &rarr;</span>
                 </a>
             </section>

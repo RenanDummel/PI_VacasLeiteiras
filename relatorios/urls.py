@@ -12,4 +12,6 @@ urlpatterns = [
     path("umidade/pdf/", views.umidade_pdf, name="umidade_pdf"),
     path("ph/", views.ph, name="ph"),
     path("ph/pdf/", views.ph_pdf, name="ph_pdf"),
+    path("thi/", views.thi, name="thi"),
+    path("thi/pdf/", views.thi_pdf, name="thi_pdf"),
 ]

@@ -133,6 +133,79 @@ def umidade(ctx):
     )
 
 
+def thi(ctx):
+    resumo, linhas = ctx["resumo"], ctx["linhas"]
+    valor = lambda v: num(v, 1)  # noqa: E731
+
+    situacao = _rotulo_situacao(ctx["filtro_situacao"], services.SITUACOES_THI)
+    media = resumo["media"]
+    texto = {
+        "severo": f"THI médio em nível severo (a partir de {num(ctx['thi_severo'], 0)}): o calor extremo reduz "
+                  "bastante o consumo de alimento e a produção, e há risco para a saúde dos animais. Priorize "
+                  "sombra, ventilação e aspersão no estábulo e acompanhe a média por ordenha.",
+        "moderado": f"THI médio em estresse moderado ({num(ctx['thi_moderado'], 0)} a {num(ctx['thi_severo'], 0)}): "
+                    "as vacas reduzem o consumo e a produção tende a cair. Reforce ventilação, sombra e acesso "
+                    "à água fresca e acompanhe a média por ordenha.",
+        "leve": f"THI médio em estresse leve ({num(ctx['thi_leve'], 0)} a {num(ctx['thi_moderado'], 0)}): as vacas "
+                "já mostram sinais de desconforto e a produção pode começar a cair. Vale reforçar a ventilação "
+                "e acompanhar a média por ordenha.",
+        "conforto": f"THI médio abaixo de {num(ctx['thi_leve'], 0)}: as vacas estão em zona de conforto térmico e "
+                    "não há indício de que o clima do estábulo esteja prejudicando a produção.",
+    }.get(resumo["situacao_media"], "Sem leituras de temperatura e umidade para avaliar o impacto na produção.")
+
+    tabela = Tabela(
+        titulo="Sensores",
+        colunas=["Sensor", "Temperatura", "Umidade", "THI", "Situação"],
+        linhas=[[
+            str(l["sensor"]),
+            num(l["temperatura"], 1, " °C"),
+            num(l["umidade"], 1, "%"),
+            valor(l["thi"]),
+            l["situacao_label"],
+        ] for l in linhas],
+        larguras=[1.8, 1.8, 1.8, 1.4, 2.6],
+        vazio="Nenhum sensor encontrado.",
+        destaque=_destaques(linhas, ("severo", "moderado"), ("leve",), ("conforto",)),
+        coluna_destaque=4,
+    )
+
+    temp_umid = (f"{num(resumo['temperatura_media'], 1, ' °C')} · {num(resumo['umidade_media'], 0, '%')}"
+                 if resumo["temperatura_media"] is not None and resumo["umidade_media"] is not None else "—")
+
+    return Relatorio(
+        titulo="THI · Estresse térmico",
+        subtitulo="Combina temperatura e umidade do estábulo no índice THI para indicar quando o calor "
+                  "prejudica o conforto e a produção de leite das vacas.",
+        filtros=[f"Situação: {situacao}"] if situacao else [],
+        resumo=[
+            ("THI médio", valor(media), resumo["situacao_media_label"]),
+            ("Mínimo / máximo",
+             f"{valor(resumo['minima'])} – {valor(resumo['maxima'])}" if resumo["minima"] is not None else "—",
+             f"{resumo['total_sensores']} sensor{'es' if resumo['total_sensores'] != 1 else ''}"),
+            ("Sensores em estresse", str(resumo["em_estresse"]), f"{resumo['sem_leitura']} sem leitura"),
+            ("Temperatura / umidade média", temp_umid, "do estábulo"),
+        ],
+        tabelas=[tabela],
+        paragrafo=("Impacto na produção",
+                   f"THI do estábulo: {valor(media)} ({resumo['situacao_media_label']}). "
+                   f"Média por ordenha: {num(resumo['producao_media'], 1, ' L')} "
+                   f"em {resumo['producao_qtd']} ordenha{'s' if resumo['producao_qtd'] != 1 else ''}. "
+                   f"Leite acumulado: {num(resumo['producao_total'], 1, ' L')}. {texto}"),
+        notas=[
+            "<b>THI</b> (índice de temperatura e umidade) combina a temperatura do ar e a umidade relativa "
+            "para medir o calor que a vaca realmente sente.",
+            f"<b>Conforto:</b> THI abaixo de {num(ctx['thi_leve'], 0)}.",
+            f"<b>Estresse leve:</b> de {num(ctx['thi_leve'], 0)} a {num(ctx['thi_moderado'], 0)} (exclusive).",
+            f"<b>Estresse moderado:</b> de {num(ctx['thi_moderado'], 0)} a {num(ctx['thi_severo'], 0)} (exclusive).",
+            f"<b>Estresse severo:</b> {num(ctx['thi_severo'], 0)} ou mais.",
+            "O THI de cada sensor usa a temperatura e a umidade lidas por ele; sensor sem uma das duas "
+            "leituras fica \"Sem leitura\".",
+            "Os sensores não têm vínculo com as vacas nem com as ordenhas. Por isso a produção é o "
+            "acumulado do rebanho todo, ao lado do THI atual, e não há comparação dia a dia.",
+        ],
+    )
+
+
 def ph(ctx):
     resumo = ctx["resumo"]
     valor = lambda v: num(v, 1)  # noqa: E731

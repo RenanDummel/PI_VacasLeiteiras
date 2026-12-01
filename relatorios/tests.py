@@ -2,7 +2,9 @@ from datetime import date
 
 from django.test import SimpleTestCase
 
-from .services import classificar, classificar_ph, classificar_umidade, serie_diaria
+from .services import (
+    calcular_thi, classificar, classificar_ph, classificar_thi, classificar_umidade, serie_diaria,
+)
 
 
 class ClassificarTests(SimpleTestCase):
@@ -81,6 +83,41 @@ class ClassificarPhTests(SimpleTestCase):
         self.assertEqual(classificar_ph(None), "sem_dados")
 
 
+class CalcularThiTests(SimpleTestCase):
+    def test_valores_conhecidos(self):
+        self.assertEqual(calcular_thi(30.0, 70.0), 81.4)
+        self.assertEqual(calcular_thi(25.0, 60.0), 72.8)
+
+    def test_umidade_maior_eleva_o_indice(self):
+        self.assertGreater(calcular_thi(30.0, 90.0), calcular_thi(30.0, 40.0))
+
+    def test_sem_temperatura_ou_umidade(self):
+        self.assertIsNone(calcular_thi(None, 70.0))
+        self.assertIsNone(calcular_thi(30.0, None))
+        self.assertIsNone(calcular_thi(None, None))
+
+
+class ClassificarThiTests(SimpleTestCase):
+    def test_conforto(self):
+        self.assertEqual(classificar_thi(65.0), "conforto")
+        self.assertEqual(classificar_thi(71.9), "conforto")
+
+    def test_estresse_leve(self):
+        self.assertEqual(classificar_thi(72.0), "leve")
+        self.assertEqual(classificar_thi(78.9), "leve")
+
+    def test_estresse_moderado(self):
+        self.assertEqual(classificar_thi(79.0), "moderado")
+        self.assertEqual(classificar_thi(88.9), "moderado")
+
+    def test_estresse_severo(self):
+        self.assertEqual(classificar_thi(89.0), "severo")
+        self.assertEqual(classificar_thi(95.0), "severo")
+
+    def test_sem_leitura(self):
+        self.assertEqual(classificar_thi(None), "sem_dados")
+
+
 class SerieDiariaTests(SimpleTestCase):
     HOJE = date(2026, 10, 20)
 
@@ -144,4 +181,37 @@ class ExportacaoPdfTests(SimpleTestCase):
         from .pdf import gerar_pdf
 
         pdf = gerar_pdf(exportacao.umidade(self._ctx_umidade([])))
+        self.assertTrue(pdf.startswith(b"%PDF"))
+
+    def _ctx_thi(self, linhas, media=82.0, situacao_media="moderado"):
+        resumo = {
+            "total_sensores": len(linhas), "media": media, "minima": 70.4, "maxima": 90.1,
+            "situacao_media": situacao_media, "situacao_media_label": "Estresse moderado",
+            "temperatura_media": 27.5, "umidade_media": 68.0, "em_estresse": 2, "sem_leitura": 1,
+            "producao_qtd": 10, "producao_total": 150.0, "producao_media": 15.0,
+        }
+        return {"linhas": linhas, "resumo": resumo, "filtro_situacao": "",
+                "thi_leve": 72.0, "thi_moderado": 79.0, "thi_severo": 89.0}
+
+    def test_pdf_de_thi_e_valido(self):
+        from . import exportacao
+        from .pdf import gerar_pdf
+
+        linhas = [
+            {"sensor": "Sensor #1", "temperatura": 31.0, "umidade": 88.0, "thi": 86.5,
+             "situacao": "moderado", "situacao_label": "Estresse moderado"},
+            {"sensor": "Sensor #2", "temperatura": None, "umidade": 70.0, "thi": None,
+             "situacao": "sem_dados", "situacao_label": "Sem leitura"},
+        ]
+        pdf = gerar_pdf(exportacao.thi(self._ctx_thi(linhas)))
+        self.assertTrue(pdf.startswith(b"%PDF"))
+
+    def test_pdf_de_thi_sem_leituras_nao_quebra(self):
+        from . import exportacao
+        from .pdf import gerar_pdf
+
+        ctx = self._ctx_thi([], media=None, situacao_media="sem_dados")
+        ctx["resumo"].update(minima=None, maxima=None, temperatura_media=None, umidade_media=None,
+                             producao_media=None)
+        pdf = gerar_pdf(exportacao.thi(ctx))
         self.assertTrue(pdf.startswith(b"%PDF"))
